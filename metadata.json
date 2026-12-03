@@ -1,0 +1,6 @@
+{
+  "name": "RYaNi Boutique POS & Inventory",
+  "description": "Sistem manajemen inventori, distribusi mitra & event, kasir POS, retur/tukar barang, kalkulator laba HPP, dan laporan cetak/PDF untuk butik muslimah RYaNi (Syar'i Kan Hijabmu).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

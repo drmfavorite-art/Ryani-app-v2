@@ -1,0 +1,73 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --ryani-bg: #0e0f12;
+    --ryani-surface: #15171c;
+    --ryani-surface-elevated: #1b1e24;
+    --ryani-border: rgba(214, 180, 108, 0.16);
+    --ryani-border-subtle: rgba(255, 255, 255, 0.08);
+    --ryani-gold: #d6b46c;
+    --ryani-gold-bright: #ebd094;
+    --ryani-gold-deep: #a8843f;
+    --ryani-text: #f3efe6;
+    --ryani-muted: #9b978c;
+  }
+
+  html, body {
+    background-color: var(--ryani-bg);
+    color: var(--ryani-text);
+    font-family: "Plus Jakarta Sans", "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    overflow-x: hidden;
+  }
+
+  .font-editorial {
+    font-family: "Cormorant Garamond", "Playfair Display", Georgia, "Times New Roman", serif;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Custom sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0e0f12;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(214, 180, 108, 0.25);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(214, 180, 108, 0.45);
+}
+
+/* Print Engine: A4 Reports & Thermal Receipts */
+@media print {
+  @page {
+    margin: 8mm;
+  }
+  html, body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only-container {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+}

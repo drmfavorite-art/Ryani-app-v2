@@ -1,0 +1,1701 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>RYaNi — Syar'i Kan Hijabmu | Inventori, Mitra & Kasir POS</title>
+  <style>
+    :root {
+      --bg: #0e0f12;
+      --surface: #15171c;
+      --surface-2: #1b1e25;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-gold: rgba(214, 180, 108, 0.3);
+      --gold: #d6b46c;
+      --gold-bright: #ebd094;
+      --text: #f3efe6;
+      --muted: #9b978c;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #fb7185;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .serif { font-family: Georgia, "Times New Roman", serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    input, select, textarea {
+      background: #0e0f12;
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: var(--text);
+      font-size: 12px;
+      width: 100%;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--gold); }
+
+    /* Layout */
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 256px;
+      background: #121318;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; bottom: 0; left: 0;
+      z-index: 30;
+    }
+    .brand-box {
+      padding: 18px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-logo-wrap {
+      width: 56px; height: 46px;
+      background: #000;
+      border: 1px solid var(--border-gold);
+      border-radius: 8px;
+      padding: 4px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-logo-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .brand-title { font-size: 20px; font-weight: 700; color: var(--gold-bright); letter-spacing: 0.08em; line-height: 1; }
+    .brand-sub { font-size: 10px; letter-spacing: 0.16em; color: var(--muted); margin-top: 4px; }
+
+    .nav-list { flex: 1; overflow-y: auto; padding: 12px 10px; display: flex; flex-direction: column; gap: 4px; }
+    .nav-btn {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #a8a296;
+      border: 1px solid transparent;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+    .nav-btn.active {
+      background: rgba(214, 180, 108, 0.15);
+      color: var(--gold-bright);
+      border-color: rgba(214, 180, 108, 0.35);
+    }
+    .sidebar-foot {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .sidebar-stat {
+      background: #181a20;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      text-align: left;
+    }
+    .sidebar-stat-row { display: flex; justify-content: space-between; align-items: center; }
+
+    .main-wrap { flex: 1; margin-left: 256px; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      position: sticky; top: 0; z-index: 25;
+      background: rgba(16, 17, 21, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+    .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .mobile-brand { display: none; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .search-box { width: 230px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .btn-gold { background: var(--gold); color: #111215; }
+    .btn-gold:hover { background: var(--gold-bright); }
+    .btn-outline { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.14); color: var(--text); }
+    .btn-outline:hover { background: rgba(255,255,255,0.09); }
+    .btn-gold-outline { background: rgba(214, 180, 108, 0.12); border: 1px solid var(--border-gold); color: var(--gold-bright); }
+    .btn-danger { background: rgba(251, 113, 133, 0.12); border: 1px solid rgba(251, 113, 133, 0.35); color: #fda4af; }
+
+    .content { padding: 20px; max-width: 1380px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .card-gold { border-color: var(--border-gold); background: linear-gradient(135deg, #191b22 0%, #14161b 100%); }
+
+    /* Spotlight */
+    .spotlight-grid { display: grid; grid-template-columns: 1.8fr 1fr; gap: 20px; align-items: stretch; }
+    .spotlight-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      padding: 12px 0; margin: 12px 0;
+    }
+    .spotlight-art {
+      min-height: 210px;
+      border-radius: 12px;
+      border: 1px solid var(--border-gold);
+      background: linear-gradient(180deg, #1b1e25 0%, #111317 100%);
+      position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .spotlight-art img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Product Grid */
+    .prod-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .prod-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+      display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; text-align: left;
+      transition: border-color 0.15s ease;
+    }
+    .prod-card:hover { border-color: rgba(214, 180, 108, 0.45); }
+    .prod-card.selected { border-color: var(--gold); background: var(--surface-2); }
+    .prod-thumb {
+      aspect-ratio: 4 / 3;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.06);
+      background: #1a1d24;
+      margin-bottom: 10px;
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .prod-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .low-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: rgba(251, 191, 36, 0.15); border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fcd34d; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 600;
+      margin-top: 6px;
+    }
+
+    /* Tabs / Filters */
+    .chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .chip {
+      padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 500;
+      background: var(--surface); border: 1px solid rgba(255,255,255,0.06); color: var(--muted); white-space: nowrap;
+    }
+    .chip.active { background: rgba(214, 180, 108, 0.2); border-color: rgba(214, 180, 108, 0.45); color: var(--gold-bright); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+    th { background: #0e0f12; color: var(--muted); font-weight: 600; padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.05); vertical-align: top; }
+    .text-right { text-align: right; }
+
+    /* POS Grid */
+    .pos-layout { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; align-items: start; }
+    .pos-catalog { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+    /* Summary Bar */
+    .summary-bar {
+      background: var(--surface); border: 1px solid var(--border-gold); border-radius: 12px;
+      padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+    }
+
+    /* Bottom Mobile Nav */
+    .mobile-nav { display: none; }
+
+    /* Modals & Print Overlay */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
+      background: #16181d; border: 1px solid var(--border-gold); border-radius: 16px; padding: 20px;
+    }
+    .print-overlay {
+      position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,0.88);
+      overflow-y: auto; display: flex; flex-direction: column;
+    }
+    .print-toolbar {
+      position: sticky; top: 0; z-index: 10; background: #14161b; border-bottom: 1px solid var(--border);
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .print-stage { padding: 20px; display: flex; justify-content: center; }
+
+    /* A4 Report matching Reference */
+    .a4-sheet {
+      width: 100%; max-width: 794px; min-height: 1050px; background: #fff; color: #111827;
+      display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+    .a4-header {
+      background: #0f1724; color: #fff; display: flex; justify-content: space-between; align-items: stretch; overflow: hidden;
+    }
+    .a4-slant {
+      position: relative; padding: 22px 28px; min-width: 260px; text-align: right;
+    }
+    .a4-slant::before {
+      content: ""; position: absolute; top: 0; bottom: 0; left: -24px; width: 26px;
+      background: #f09b14; transform: skewX(-28deg);
+    }
+    .a4-strip { height: 10px; display: flex; }
+    .a4-info-label { display: inline-flex; align-items: stretch; margin-bottom: 6px; }
+    .a4-info-label span:first-child { background: #0f1724; color: #fff; font-weight: 700; padding: 4px 12px; font-size: 11px; }
+    .a4-info-label span:last-child { width: 8px; background: #f09b14; }
+    .a4-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .a4-table th { background: #f09b14; color: #fff; padding: 9px 10px; border-left: 2px solid rgba(255,255,255,0.65); }
+    .a4-table th:first-child { border-left: none; }
+    .a4-table td { padding: 9px 10px; border-bottom: 1.5px solid #1e293b; color: #111827; }
+
+    /* Receipt */
+    .receipt-box {
+      background: #fff; color: #111827; padding: 14px; position: relative; overflow: hidden;
+      font-family: "Courier New", Courier, monospace; font-size: 11px;
+    }
+    .receipt-watermark {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none;
+    }
+    .receipt-watermark img { width: 170px; opacity: 0.08; filter: grayscale(100%); }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 80px; right: 16px; z-index: 80;
+      background: #181a20; border: 1px solid var(--border-gold); color: var(--gold-bright);
+      padding: 10px 16px; border-radius: 10px; font-size: 12px; font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    @media (max-width: 1024px) {
+      .sidebar { display: none; }
+      .main-wrap { margin-left: 0; padding-bottom: 72px; }
+      .mobile-brand { display: flex; align-items: center; gap: 8px; }
+      .spotlight-grid { grid-template-columns: 1fr; }
+      .prod-grid { grid-template-columns: repeat(2, 1fr); }
+      .pos-layout { grid-template-columns: 1fr; }
+      .pos-catalog { grid-template-columns: repeat(2, 1fr); }
+      .mobile-nav {
+        display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+        position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+        background: rgba(18, 19, 24, 0.96); backdrop-filter: blur(8px);
+        border-top: 1px solid var(--border);
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      }
+      .mobile-nav button {
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        padding: 6px 4px; border-radius: 8px; font-size: 10px; color: var(--muted); gap: 2px;
+      }
+      .mobile-nav button.active { color: var(--gold-bright); background: rgba(214,180,108,0.15); }
+    }
+    @media (max-width: 600px) {
+      .search-box { width: 100%; order: 3; }
+      .content { padding: 12px; }
+    }
+    @media print {
+      @page { margin: 8mm; }
+      body { background: #fff !important; color: #111827 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .no-print { display: none !important; }
+      .print-overlay { position: static !important; background: #fff !important; }
+      .print-stage { padding: 0 !important; }
+      .a4-sheet { box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+  (function () {
+    const DEFAULT_LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCAFAAUADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD8qqKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAoooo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/Af4hwFvM8G6wm3gk2rYH41Vf4N+NIgxl8O3kAXkmYLHj/voiuuOLw8vhqRfzX+Zk6NVbxf3M42itPWPDl/oLIt9HHEzHAVZkcj67ScVmV0RkpK8Xcyaa0YUUUVQgooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA0NB8Qal4Y1a21PSr6fT7+3YPFcW7lHQ+xFeryePvBfxdUJ45sv+Ea8RsMf8JPo8GYp29bm3HBPq6YPtXjFFcVfCU68lU1jNbSWjX+a8mmvI3p1pU1y7rs9v681Y9D8T/A7xJoljJqmnRQ+J9AUbhq2hv8AaYQvq4HzR/RwK89KkEjHIrW8OeLta8IXwvNE1W80m6HHm2czRkj0ODyPY11l38Zr3xA4bxJoOh+IpT965uLIQTn6yQlCfxzUxeKpaSSmu691/NO6+5ob9lPVNx/Ff5nnnIpckV1d14h8MXGSnhL7MxOcRalKV/JgT+tYWqX9reFRa6fFYopJ+SRnY/Usa6ozlLeLX3f5mUopbO5SSV4zlGKH1U4q1HrN/EuEvblB6LMw/rVOircVLdEptbF1tc1F12tf3TL6GZiP51WluZZzmSR5D6uxP86jooUYrZA23uwzRRRVCCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP/Z";
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycby4wVsOtrsQsgqsEX-djMGJ5-HBVG3NW9NAn30aEX5RS9EVfXei4EpoPMywRhJP8BeOVQ/exec";
+    const STORAGE_KEY = "ryani_boutique_standalone_v2";
+    const CATEGORIES = ["Gamis / Abaya", "Hijab / Khimar", "Outer / Blazer", "Vest", "Tunik", "Top / Skirt / Pants", "Aksesori"];
+
+    const GAS_TEMPLATE = `/**
+ * RYaNi Boutique Inventory & POS — Google Apps Script (8 Tab Otomatis)
+ * Tab: PRODUK_PUSAT, MITRA_EVENT, STOK_KANAL, TRANSAKSI_POS, LOG_MUTASI, PENGATURAN, LIST_EVENT, STOK_EVENT
+ */
+const SHEET_SCHEMAS = {
+  PRODUK_PUSAT: ['Kode_SKU','Nama_Barang','Kategori','Warna','Ukuran','Harga_Modal','Harga_Jual','Stok_Pusat','Min_Stok','Update_Terakhir'],
+  MITRA_EVENT: ['ID_Kanal','Nama_Kanal','Tipe','PIC','Kontak','Status','Tanggal_Mulai','Catatan'],
+  STOK_KANAL: ['ID_Stok_Kanal','ID_Kanal','Nama_Kanal','Kode_SKU','Nama_Barang','Warna','Ukuran','Harga_Jual','Stok_Tersedia','Update_Terakhir'],
+  TRANSAKSI_POS: ['No_Invoice','Tanggal_Transaksi','Waktu_Input','ID_Kanal','Nama_Kanal','Kasir','Metode_Bayar','Subtotal','Diskon_Nominal','Total_Bersih','Status','Detail_Items_JSON','Catatan'],
+  LOG_MUTASI: ['ID_Mutasi','Tanggal','Jenis_Mutasi','Sumber','Tujuan','Kode_SKU','Nama_Barang','Qty','Stok_Akhir_Sumber','Keterangan'],
+  PENGATURAN: ['Kunci','Nilai'],
+  LIST_EVENT: ['ID_Event','Nama_Event','Lokasi','Tanggal_Mulai','Tanggal_Selesai','PIC','Target_Omzet','Status','Catatan'],
+  STOK_EVENT: ['ID_Stok_Event','ID_Event','Nama_Event','Kode_SKU','Nama_Barang','Warna','Ukuran','Harga_Jual','Stok_Alokasi','Stok_Terjual','Stok_Sisa','Update_Terakhir']
+};
+function ensureAllSheets(){
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  Object.keys(SHEET_SCHEMAS).forEach(n => {
+    let s = ss.getSheetByName(n);
+    const h = SHEET_SCHEMAS[n];
+    if(!s){ s = ss.insertSheet(n); s.getRange(1,1,1,h.length).setValues([h]); s.setFrozenRows(1); }
+    else if(s.getLastRow() === 0){ s.getRange(1,1,1,h.length).setValues([h]); s.setFrozenRows(1); }
+  });
+  return ss;
+}
+function doGet(){
+  const ss = ensureAllSheets();
+  const data = {};
+  Object.keys(SHEET_SCHEMAS).forEach(n => {
+    const s = ss.getSheetByName(n);
+    if(!s || s.getLastRow() < 2){ data[n] = []; return; }
+    const v = s.getDataRange().getValues();
+    const h = v[0];
+    data[n] = v.slice(1).map(r => { const o={}; h.forEach((k,i)=>o[String(k).trim()]=r[i]); return o; });
+  });
+  return ContentService.createTextOutput(JSON.stringify({status:'ok', data})).setMimeType(ContentService.MimeType.JSON);
+}
+function doPost(e){
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try{
+    const ss = ensureAllSheets();
+    const body = JSON.parse(e.postData.contents || '{}');
+    const payload = body.data || body;
+    Object.keys(SHEET_SCHEMAS).forEach(n => {
+      if(Array.isArray(payload[n])){
+        const s = ss.getSheetByName(n);
+        const h = SHEET_SCHEMAS[n];
+        s.clearContents();
+        s.getRange(1,1,1,h.length).setValues([h]);
+        if(payload[n].length){
+          const m = payload[n].map(r => h.map(k => r[k] !== undefined && r[k] !== null ? r[k] : ''));
+          s.getRange(2,1,m.length,h.length).setValues(m);
+        }
+      }
+    });
+    return ContentService.createTextOutput(JSON.stringify({status:'ok'})).setMimeType(ContentService.MimeType.JSON);
+  } finally { lock.releaseLock(); }
+}`;
+
+    const todayISO = () => new Date().toISOString().slice(0, 10);
+    const nowStr = () => new Date().toISOString().replace("T", " ").slice(0, 19);
+    const genId = (p) => `${p}-${Date.now().toString().slice(-6)}-${Math.random().toString(36).slice(2,5).toUpperCase()}`;
+    const rp = (n) => (Number(n) < 0 ? "-Rp " : "Rp ") + Math.abs(Math.round(Number(n) || 0)).toLocaleString("id-ID");
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+    function createDemoDb() {
+      const t = todayISO();
+      return {
+        PRODUK_PUSAT: [
+          { Kode_SKU: "RY-MDS-02", Nama_Barang: "Gamis / Abaya Medina Silk", Kategori: "Gamis / Abaya", Warna: "Warm Taupe", Ukuran: "M, L, XL", Harga_Modal: 210000, Harga_Jual: 385000, Stok_Pusat: 48, Min_Stok: 10, Update_Terakhir: nowStr() },
+          { Kode_SKU: "RY-KHM-01", Nama_Barang: "Khimar Almira Silk", Kategori: "Hijab / Khimar", Warna: "Sand Cream", Ukuran: "All Size", Harga_Modal: 78000, Harga_Jual: 145000, Stok_Pusat: 3, Min_Stok: 8, Update_Terakhir: nowStr() },
+          { Kode_SKU: "RY-ABY-04", Nama_Barang: "Abaya Naima Jetblack", Kategori: "Gamis / Abaya", Warna: "Jetblack", Ukuran: "S, M, L, XL", Harga_Modal: 235000, Harga_Jual: 425000, Stok_Pusat: 24, Min_Stok: 8, Update_Terakhir: nowStr() },
+          { Kode_SKU: "RY-DRS-07", Nama_Barang: "Dress Yasmin Mauve", Kategori: "Gamis / Abaya", Warna: "Dusty Mauve", Ukuran: "M, L", Harga_Modal: 215000, Harga_Jual: 395000, Stok_Pusat: 18, Min_Stok: 6, Update_Terakhir: nowStr() },
+          { Kode_SKU: "RY-SCF-09", Nama_Barang: "Scarf Voal Premium Ryani", Kategori: "Hijab / Khimar", Warna: "Champagne", Ukuran: "115x115", Harga_Modal: 45000, Harga_Jual: 95000, Stok_Pusat: 62, Min_Stok: 15, Update_Terakhir: nowStr() },
+          { Kode_SKU: "RY-OUT-03", Nama_Barang: "Long Outer Linen Safiya", Kategori: "Outer / Blazer", Warna: "Espresso", Ukuran: "All Size", Harga_Modal: 155000, Harga_Jual: 289000, Stok_Pusat: 14, Min_Stok: 5, Update_Terakhir: nowStr() },
+          { Kode_SKU: "RY-VST-05", Nama_Barang: "Tailored Vest Azzahra", Kategori: "Vest", Warna: "Oatmeal", Ukuran: "M, L", Harga_Modal: 120000, Harga_Jual: 225000, Stok_Pusat: 4, Min_Stok: 6, Update_Terakhir: nowStr() },
+          { Kode_SKU: "RY-TNK-08", Nama_Barang: "Tunik Hilya Crinkle", Kategori: "Tunik", Warna: "Sage Olive", Ukuran: "S, M, L", Harga_Modal: 112000, Harga_Jual: 215000, Stok_Pusat: 21, Min_Stok: 6, Update_Terakhir: nowStr() },
+          { Kode_SKU: "RY-SKT-11", Nama_Barang: "Pleated Skirt Rania", Kategori: "Top / Skirt / Pants", Warna: "Charcoal", Ukuran: "All Size", Harga_Modal: 98000, Harga_Jual: 185000, Stok_Pusat: 16, Min_Stok: 6, Update_Terakhir: nowStr() },
+          { Kode_SKU: "RY-AKS-12", Nama_Barang: "Bros Signature Gold Ryani", Kategori: "Aksesori", Warna: "Champagne Gold", Ukuran: "One Size", Harga_Modal: 24000, Harga_Jual: 65000, Stok_Pusat: 5, Min_Stok: 10, Update_Terakhir: nowStr() }
+        ],
+        MITRA_EVENT: [
+          { ID_Kanal: "KNL-PUSAT", Nama_Kanal: "Gudang Pusat (Bandung)", Tipe: "PUSAT", PIC: "Admin Ryani", Kontak: "0812-2000-8899", Status: "AKTIF", Tanggal_Mulai: "2025-01-01", Catatan: "Gudang utama Bandung" },
+          { ID_Kanal: "KNL-LINA", Nama_Kanal: "Mitra Lina Kartika", Tipe: "MITRA", PIC: "Lina Kartika", Kontak: "0813-4455-7788", Status: "AKTIF", Tanggal_Mulai: "2025-06-12", Catatan: "Konsinyasi area Dago" },
+          { ID_Kanal: "KNL-PASAR", Nama_Kanal: "Pasar Kreatif", Tipe: "MITRA", PIC: "Siti Rahma", Kontak: "0821-8899-1122", Status: "AKTIF", Tanggal_Mulai: "2025-09-01", Catatan: "Kurasi modest fashion" },
+          { ID_Kanal: "KNL-BRAGA", Nama_Kanal: "Galeri Braga", Tipe: "MITRA", PIC: "Nadia Putri", Kontak: "0856-3322-9900", Status: "AKTIF", Tanggal_Mulai: "2026-01-15", Catatan: "Display abaya & khimar" }
+        ],
+        STOK_KANAL: [
+          { ID_Stok_Kanal: "SK-1", ID_Kanal: "KNL-LINA", Nama_Kanal: "Mitra Lina Kartika", Kode_SKU: "RY-MDS-02", Nama_Barang: "Gamis / Abaya Medina Silk", Warna: "Warm Taupe", Ukuran: "M, L, XL", Harga_Jual: 385000, Stok_Tersedia: 12, Update_Terakhir: nowStr() },
+          { ID_Stok_Kanal: "SK-2", ID_Kanal: "KNL-PASAR", Nama_Kanal: "Pasar Kreatif", Kode_SKU: "RY-SCF-09", Nama_Barang: "Scarf Voal Premium Ryani", Warna: "Champagne", Ukuran: "115x115", Harga_Jual: 95000, Stok_Tersedia: 20, Update_Terakhir: nowStr() },
+          { ID_Stok_Kanal: "SK-3", ID_Kanal: "KNL-BRAGA", Nama_Kanal: "Galeri Braga", Kode_SKU: "RY-DRS-07", Nama_Barang: "Dress Yasmin Mauve", Warna: "Dusty Mauve", Ukuran: "M, L", Harga_Jual: 395000, Stok_Tersedia: 7, Update_Terakhir: nowStr() }
+        ],
+        LIST_EVENT: [
+          { ID_Event: "EVT-PVJ-2026", Nama_Event: "Bazar Muslimah PVJ Bandung", Lokasi: "Paris Van Java Mall", Tanggal_Mulai: t, Tanggal_Selesai: t, PIC: "Tim Event Ryani", Target_Omzet: 25000000, Status: "AKTIF", Catatan: "Booth VIP Hall A-12" }
+        ],
+        STOK_EVENT: [
+          { ID_Stok_Event: "SE-1", ID_Event: "EVT-PVJ-2026", Nama_Event: "Bazar Muslimah PVJ Bandung", Kode_SKU: "RY-MDS-02", Nama_Barang: "Gamis / Abaya Medina Silk", Warna: "Warm Taupe", Ukuran: "M, L, XL", Harga_Jual: 385000, Stok_Alokasi: 10, Stok_Terjual: 2, Stok_Sisa: 8, Update_Terakhir: nowStr() },
+          { ID_Stok_Event: "SE-2", ID_Event: "EVT-PVJ-2026", Nama_Event: "Bazar Muslimah PVJ Bandung", Kode_SKU: "RY-ABY-04", Nama_Barang: "Abaya Naima Jetblack", Warna: "Jetblack", Ukuran: "S, M, L, XL", Harga_Jual: 425000, Stok_Alokasi: 8, Stok_Terjual: 1, Stok_Sisa: 7, Update_Terakhir: nowStr() }
+        ],
+        TRANSAKSI_POS: [
+          {
+            No_Invoice: "INV-RY-2601", Tanggal_Transaksi: t, Waktu_Input: nowStr(), ID_Kanal: "KNL-PUSAT", Nama_Kanal: "Gudang Pusat (Bandung)",
+            Kasir: "Admin Ryani", Metode_Bayar: "QRIS", Subtotal: 810000, Diskon_Nominal: 35000, Total_Bersih: 775000, Status: "LUNAS",
+            Detail_Items_JSON: JSON.stringify([
+              { Kode_SKU: "RY-MDS-02", Nama_Barang: "Gamis / Abaya Medina Silk", Warna: "Warm Taupe", Ukuran: "L", Qty: 1, Harga_Modal: 210000, Harga_Jual: 385000, Subtotal_Item: 385000 },
+              { Kode_SKU: "RY-ABY-04", Nama_Barang: "Abaya Naima Jetblack", Warna: "Jetblack", Ukuran: "M", Qty: 1, Harga_Modal: 235000, Harga_Jual: 425000, Subtotal_Item: 425000 }
+            ]),
+            Catatan: "Pelanggan butik Bandung"
+          }
+        ],
+        LOG_MUTASI: [
+          { ID_Mutasi: "MUT-1", Tanggal: nowStr(), Jenis_Mutasi: "TRANSFER_MITRA", Sumber: "Gudang Pusat (Bandung)", Tujuan: "Mitra Lina Kartika", Kode_SKU: "RY-MDS-02", Nama_Barang: "Gamis / Abaya Medina Silk", Qty: 12, Stok_Akhir_Sumber: 48, Keterangan: "Restok konsinyasi" }
+        ],
+        PENGATURAN: [
+          { Kunci: "gas_url", Nilai: DEFAULT_GAS_URL },
+          { Kunci: "nama_butik", Nilai: "Butik RYaNi" },
+          { Kunci: "slogan_struk", Nilai: "SYAR'I KAN HIJABMU" },
+          { Kunci: "alamat_butik", Nilai: "Jl. Dago Pakar Raya No. 18, Bandung" },
+          { Kunci: "kontak_butik", Nilai: "WA 0812-2000-8899 · IG @ryani.syari" },
+          { Kunci: "tampil_watermark", Nilai: "true" },
+          { Kunci: "sound_enabled", Nilai: "true" },
+          { Kunci: "pin_aktif", Nilai: "false" },
+          { Kunci: "pin_kode", Nilai: "1234" },
+          { Kunci: "nama_kasir_default", Nilai: "Admin Ryani" },
+          { Kunci: "logo_custom_base64", Nilai: "" }
+        ]
+      };
+    }
+
+    let db = (() => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && Array.isArray(p.PRODUK_PUSAT)) return p;
+        }
+      } catch {}
+      return createDemoDb();
+    })();
+
+    function saveDb() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch {}
+    }
+
+    function getSetting(k, def = "") {
+      const f = (db.PENGATURAN || []).find(x => x.Kunci === k);
+      return f ? String(f.Nilai ?? def) : def;
+    }
+    function setSetting(k, v) {
+      const idx = (db.PENGATURAN || []).findIndex(x => x.Kunci === k);
+      if (idx >= 0) db.PENGATURAN[idx].Nilai = String(v);
+      else db.PENGATURAN.push({ Kunci: k, Nilai: String(v) });
+      saveDb();
+    }
+
+    // Audio
+    let actx = null;
+    function beep(kind) {
+      if (getSetting("sound_enabled", "true") !== "true") return;
+      try {
+        const C = window.AudioContext || window.webkitAudioContext;
+        if (!C) return;
+        if (!actx) actx = new C();
+        const o = actx.createOscillator();
+        const g = actx.createGain();
+        o.frequency.value = kind === "ok" ? 880 : kind === "err" ? 260 : 620;
+        g.gain.setValueAtTime(0.05, actx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.12);
+        o.connect(g); g.connect(actx.destination);
+        o.start(); o.stop(actx.currentTime + 0.13);
+      } catch {}
+    }
+
+    function categorySvg(cat) {
+      const c = String(cat || "").toLowerCase();
+      if (c.includes("hijab") || c.includes("khimar")) {
+        return `<svg viewBox="0 0 120 120" width="84" height="84" fill="none" stroke="#d6b46c" stroke-width="1.8" stroke-linecap="round"><path d="M60 16c-17 0-29 12-31 30-2 15-7 34-9 50 13 6 26 9 40 9s27-3 40-9c-2-16-7-35-9-50-2-18-14-30-31-30z" fill="rgba(214,180,108,0.06)"/><path d="M44 33c4 10 10 15 16 15s12-5 16-15"/></svg>`;
+      }
+      if (c.includes("outer") || c.includes("blazer")) {
+        return `<svg viewBox="0 0 120 120" width="84" height="84" fill="none" stroke="#d6b46c" stroke-width="1.8"><path d="M42 20l18 10 18-10 16 10 8 42-13 4-4-28v54H35V48l-4 28-13-4 8-42 16-10z" fill="rgba(214,180,108,0.06)"/><path d="M42 20l10 24 8 10 8-10 10-24"/></svg>`;
+      }
+      if (c.includes("vest")) {
+        return `<svg viewBox="0 0 120 120" width="84" height="84" fill="none" stroke="#d6b46c" stroke-width="1.8"><path d="M43 20l17 12 17-12 11 10c-5 10-5 20 0 28l-2 44H34l-2-44c5-8 5-18 0-28l11-10z" fill="rgba(214,180,108,0.06)"/></svg>`;
+      }
+      if (c.includes("tunik")) {
+        return `<svg viewBox="0 0 120 120" width="84" height="84" fill="none" stroke="#d6b46c" stroke-width="1.8"><path d="M44 20c5 5 11 7 16 7s11-2 16-7l16 10 7 34-12 4-5-22v46H38V46l-5 22-12-4 7-34 16-10z" fill="rgba(214,180,108,0.06)"/></svg>`;
+      }
+      if (c.includes("skirt") || c.includes("pants") || c.includes("top")) {
+        return `<svg viewBox="0 0 120 120" width="84" height="84" fill="none" stroke="#d6b46c" stroke-width="1.8"><path d="M42 22h36l4 10H38l4-10z" fill="rgba(214,180,108,0.08)"/><path d="M38 32l-12 68h68L82 32H38z" fill="rgba(214,180,108,0.05)"/></svg>`;
+      }
+      if (c.includes("aksesori")) {
+        return `<svg viewBox="0 0 120 120" width="84" height="84" fill="none" stroke="#d6b46c" stroke-width="1.8"><circle cx="60" cy="60" r="24" fill="rgba(214,180,108,0.06)"/><path d="M60 28l7 17 18 2-13 13 3 18-15-9-15 9 3-18-13-13 18-2 7-17z"/></svg>`;
+      }
+      return `<svg viewBox="0 0 120 120" width="84" height="84" fill="none" stroke="#d6b46c" stroke-width="1.8" stroke-linecap="round"><path d="M45 18c4 5 10 7 15 7s11-2 15-7l16 11 9 41-11 3-7-28 11 58c-22 5-44 5-66 0l11-58-7 28-11-3 9-41 16-11z" fill="rgba(214,180,108,0.06)"/><path d="M42 50c12 3 24 3 36 0"/></svg>`;
+    }
+
+    function compressImage(file, maxDim = 480, q = 0.72) {
+      return new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onerror = rej;
+        r.onload = () => {
+          const img = new Image();
+          img.onerror = rej;
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+              else { w = Math.round(w * maxDim / h); h = maxDim; }
+            }
+            const c = document.createElement("canvas");
+            c.width = w; c.height = h;
+            const ctx = c.getContext("2d");
+            ctx.fillStyle = "#15171c";
+            ctx.fillRect(0,0,w,h);
+            ctx.drawImage(img,0,0,w,h);
+            res(c.toDataURL("image/jpeg", q));
+          };
+          img.src = r.result;
+        };
+        r.readAsDataURL(file);
+      });
+    }
+
+    // App State
+    const state = {
+      tab: "overview",
+      search: "",
+      catFilter: "SEMUA",
+      kanalFilter: "ALL",
+      selectedSku: db.PRODUK_PUSAT[0]?.Kode_SKU || "",
+      posKanal: "KNL-PUSAT",
+      posCart: [],
+      posDiskon: 0,
+      posMetode: "QRIS",
+      posDate: todayISO(),
+      posNote: "",
+      syncLabel: "Cache Lokal",
+      toast: "",
+      modal: null,
+      printDoc: null,
+      pinPrompt: null,
+      repFrom: "",
+      repTo: todayISO(),
+      repKanal: "ALL",
+      repHpp: true
+    };
+
+    function notify(msg) {
+      state.toast = msg;
+      render();
+      setTimeout(() => { if (state.toast === msg) { state.toast = ""; render(); } }, 3200);
+    }
+
+    function withPin(label, fn) {
+      if (getSetting("pin_aktif", "false") !== "true") { fn(); return; }
+      state.pinPrompt = { label, fn, err: "" };
+      render();
+    }
+
+    function logoImg() {
+      return getSetting("logo_custom_base64", "") || DEFAULT_LOGO;
+    }
+
+    function channelStock(kanalId, sku) {
+      if (kanalId === "KNL-PUSAT") return (db.PRODUK_PUSAT.find(p => p.Kode_SKU === sku)?.Stok_Pusat) || 0;
+      const ev = db.LIST_EVENT.find(e => e.ID_Event === kanalId);
+      if (ev) return (db.STOK_EVENT.find(s => s.ID_Event === kanalId && s.Kode_SKU === sku)?.Stok_Sisa) || 0;
+      return (db.STOK_KANAL.find(s => s.ID_Kanal === kanalId && s.Kode_SKU === sku)?.Stok_Tersedia) || 0;
+    }
+
+    function adjustChannelStock(kanalId, sku, delta) {
+      const ts = nowStr();
+      if (kanalId === "KNL-PUSAT") {
+        const p = db.PRODUK_PUSAT.find(x => x.Kode_SKU === sku);
+        if (p) { p.Stok_Pusat = Math.max(0, p.Stok_Pusat + delta); p.Update_Terakhir = ts; }
+        return;
+      }
+      const ev = db.LIST_EVENT.find(e => e.ID_Event === kanalId);
+      if (ev) {
+        const se = db.STOK_EVENT.find(s => s.ID_Event === kanalId && s.Kode_SKU === sku);
+        if (se) { se.Stok_Sisa = Math.max(0, se.Stok_Sisa + delta); se.Stok_Terjual = Math.max(0, se.Stok_Terjual - delta); se.Update_Terakhir = ts; }
+        return;
+      }
+      const sk = db.STOK_KANAL.find(s => s.ID_Kanal === kanalId && s.Kode_SKU === sku);
+      if (sk) { sk.Stok_Tersedia = Math.max(0, sk.Stok_Tersedia + delta); sk.Update_Terakhir = ts; }
+    }
+
+    async function pullSheets() {
+      const url = getSetting("gas_url", DEFAULT_GAS_URL);
+      state.syncLabel = "Menarik data..."; render();
+      try {
+        const res = await fetch(url + (url.includes("?") ? "&" : "?") + "action=getAll&t=" + Date.now());
+        const json = await res.json();
+        const data = json.data || json;
+        if (Array.isArray(data.PRODUK_PUSAT) && data.PRODUK_PUSAT.length) {
+          const photos = new Map(db.PRODUK_PUSAT.map(p => [p.Kode_SKU, p.Foto_Base64]));
+          db.PRODUK_PUSAT = data.PRODUK_PUSAT.map(p => ({
+            ...p, Harga_Modal: Number(p.Harga_Modal)||0, Harga_Jual: Number(p.Harga_Jual)||0,
+            Stok_Pusat: Number(p.Stok_Pusat)||0, Min_Stok: Number(p.Min_Stok)||5,
+            Foto_Base64: photos.get(p.Kode_SKU) || ""
+          }));
+        }
+        ["MITRA_EVENT","STOK_KANAL","TRANSAKSI_POS","LOG_MUTASI","PENGATURAN","LIST_EVENT","STOK_EVENT"].forEach(k => {
+          if (Array.isArray(data[k])) db[k] = data[k];
+        });
+        saveDb();
+        state.syncLabel = "Terhubung (Sheets)";
+        notify("Data berhasil ditarik dari Google Sheets.");
+      } catch (e) {
+        state.syncLabel = "Gagal Sync";
+        notify("Gagal menarik data: " + e.message);
+      }
+    }
+
+    async function pushSheets() {
+      const url = getSetting("gas_url", DEFAULT_GAS_URL);
+      state.syncLabel = "Mengirim data..."; render();
+      try {
+        const cleanProduk = db.PRODUK_PUSAT.map(({Foto_Base64, ...rest}) => rest);
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "syncAll", data: { ...db, PRODUK_PUSAT: cleanProduk } })
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        state.syncLabel = "Terhubung (Sheets)";
+        notify("Semua data (8 sheet) berhasil dikirim ke Google Sheets.");
+      } catch (e) {
+        state.syncLabel = "Gagal Sync";
+        notify("Gagal kirim data: " + e.message);
+      }
+    }
+
+    function render() {
+      const root = document.getElementById("app");
+      const logo = logoImg();
+      const totalStok = db.PRODUK_PUSAT.reduce((s, p) => s + Number(p.Stok_Pusat||0), 0);
+      const lowCount = db.PRODUK_PUSAT.filter(p => Number(p.Stok_Pusat) <= Number(p.Min_Stok)).length;
+
+      const navDefs = [
+        ["overview", "Dashboard Overview"],
+        ["stok_pusat", "Stok Pusat"],
+        ["mitra", "Mitra & Konsinyasi"],
+        ["event", "Event & Bazar"],
+        ["pos", "Kasir POS"],
+        ["mutasi", "Mutasi & Alokasi"],
+        ["retur", "Retur & Tukar"],
+        ["laporan", "Laporan & HPP"],
+        ["pengaturan", "Pengaturan / Sync"]
+      ];
+
+      let mainHtml = "";
+
+      if (state.tab === "overview" || state.tab === "stok_pusat") {
+        const q = state.search.toLowerCase().trim();
+        const filtered = db.PRODUK_PUSAT.filter(p => {
+          if (state.catFilter !== "SEMUA" && p.Kategori !== state.catFilter) return false;
+          if (q && !(`${p.Kode_SKU} ${p.Nama_Barang} ${p.Warna}`).toLowerCase().includes(q)) return false;
+          return true;
+        });
+        const spot = db.PRODUK_PUSAT.find(p => p.Kode_SKU === state.selectedSku) || filtered[0] || db.PRODUK_PUSAT[0];
+        const todaySales = db.TRANSAKSI_POS.filter(t => t.Tanggal_Transaksi === todayISO() && t.Status !== "DIBATALKAN");
+        const omzetHari = todaySales.reduce((s, t) => s + Number(t.Total_Bersih||0), 0);
+        const hppHari = todaySales.reduce((s, t) => {
+          try { return s + JSON.parse(t.Detail_Items_JSON||"[]").reduce((a,i)=>a+(Number(i.Harga_Modal||0)*Number(i.Qty||0)),0); }
+          catch { return s; }
+        }, 0);
+
+        mainHtml = `
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <strong style="color:var(--gold);font-size:12px;letter-spacing:.08em">${state.tab === "overview" ? "RINGKASAN INVENTORI" : "STOK PUSAT"}</strong>
+              <span style="color:var(--muted);font-size:12px">Total: ${filtered.length} SKU</span>
+            </div>
+            <button class="btn btn-gold" data-act="open-add-prod">+ Tambah Artikel</button>
+          </div>
+
+          <div class="chip-row">
+            ${["SEMUA", ...CATEGORIES].map(c => `<button class="chip ${state.catFilter === c ? "active" : ""}" data-cat="${esc(c)}">${c === "SEMUA" ? "Semua Kategori" : esc(c)}</button>`).join("")}
+          </div>
+
+          ${spot ? (() => {
+            const mitraQty = db.STOK_KANAL.filter(k => k.Kode_SKU === spot.Kode_SKU).reduce((s,k)=>s+Number(k.Stok_Tersedia||0),0);
+            const evQty = db.STOK_EVENT.filter(e => e.Kode_SKU === spot.Kode_SKU).reduce((s,e)=>s+Number(e.Stok_Sisa||0),0);
+            const margin = spot.Harga_Jual > 0 ? Math.round(((spot.Harga_Jual - spot.Harga_Modal)/spot.Harga_Jual)*100) : 0;
+            return `
+              <section class="card card-gold spotlight-grid">
+                <div style="display:flex;flex-direction:column;justify-content:space-between;gap:10px">
+                  <div>
+                    <div style="font-size:12px;color:var(--gold);font-weight:600">Artikel Terpilih · ${esc(spot.Kategori)}</div>
+                    <h2 class="serif" style="font-size:26px;font-weight:700;margin-top:4px">${esc(spot.Nama_Barang)}</h2>
+                    <div style="font-size:12px;color:var(--muted);margin-top:4px">Kode: <strong class="mono" style="color:var(--text)">${esc(spot.Kode_SKU)}</strong> | Warna: ${esc(spot.Warna)} | Size: ${esc(spot.Ukuran)}</div>
+                  </div>
+                  <div class="spotlight-stats tabular">
+                    <div><div style="font-size:11px;color:var(--muted)">Stok Pusat</div><div style="font-size:20px;font-weight:700">${spot.Stok_Pusat} pcs</div></div>
+                    <div><div style="font-size:11px;color:var(--muted)">Mitra Konsinyasi</div><div style="font-size:20px;font-weight:700;color:var(--gold-bright)">${mitraQty} pcs</div></div>
+                    <div><div style="font-size:11px;color:var(--muted)">Event / Bazar</div><div style="font-size:20px;font-weight:700">${evQty} pcs</div></div>
+                  </div>
+                  <div class="tabular" style="font-size:13px;display:flex;flex-wrap:wrap;gap:14px">
+                    <span>HPP: <strong>${rp(spot.Harga_Modal)}</strong></span>
+                    <span>Jual: <strong style="color:var(--gold-bright)">${rp(spot.Harga_Jual)}</strong></span>
+                    <span style="color:var(--green)">Margin ${margin}%</span>
+                  </div>
+                  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">
+                    <button class="btn btn-gold" data-act="go-mutasi" data-sku="${esc(spot.Kode_SKU)}">Alokasikan Ke Mitra</button>
+                    <button class="btn btn-outline" data-act="edit-prod" data-sku="${esc(spot.Kode_SKU)}">Edit / Update Stok</button>
+                    <button class="btn btn-outline" data-act="print-label" data-sku="${esc(spot.Kode_SKU)}">Cetak Label</button>
+                    <label class="btn btn-gold-outline" style="cursor:pointer">
+                      Upload Foto
+                      <input type="file" accept="image/*" style="display:none" data-photo-sku="${esc(spot.Kode_SKU)}" />
+                    </label>
+                  </div>
+                </div>
+                <div class="spotlight-art">
+                  ${spot.Foto_Base64 ? `<img src="${spot.Foto_Base64}" alt="${esc(spot.Nama_Barang)}" />` : categorySvg(spot.Kategori)}
+                </div>
+              </section>
+            `;
+          })() : ""}
+
+          <div class="prod-grid">
+            ${filtered.map(p => `
+              <button class="prod-card ${spot && spot.Kode_SKU === p.Kode_SKU ? "selected" : ""}" data-select-sku="${esc(p.Kode_SKU)}">
+                <div>
+                  <div class="prod-thumb">${p.Foto_Base64 ? `<img src="${p.Foto_Base64}" alt="${esc(p.Nama_Barang)}"/>` : categorySvg(p.Kategori)}</div>
+                  <div class="mono" style="font-size:11px;color:var(--muted)">${esc(p.Kode_SKU)}</div>
+                  <div style="font-size:13px;font-weight:600;margin-top:2px">${esc(p.Nama_Barang)}</div>
+                </div>
+                <div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06)">
+                  <div class="tabular" style="display:flex;justify-content:space-between;align-items:center">
+                    <strong style="color:var(--gold-bright)">${rp(p.Harga_Jual)}</strong>
+                    <span style="font-size:12px">Stok: <strong>${p.Stok_Pusat}</strong></span>
+                  </div>
+                  ${Number(p.Stok_Pusat) <= Number(p.Min_Stok) ? `<div class="low-badge">Stok Rendah</div>` : ""}
+                </div>
+              </button>
+            `).join("")}
+          </div>
+
+          <div class="summary-bar tabular">
+            <div style="display:flex;gap:24px;flex-wrap:wrap">
+              <div><div style="font-size:11px;color:var(--muted)">Penjualan Hari Ini</div><strong style="font-size:15px">${rp(omzetHari)}</strong></div>
+              <div><div style="font-size:11px;color:var(--muted)">Laba Kotor</div><strong style="font-size:15px;color:var(--gold-bright)">${rp(omzetHari - hppHari)}</strong></div>
+              <div><div style="font-size:11px;color:var(--muted)">Transaksi</div><strong style="font-size:15px">${todaySales.length} Struk</strong></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-gold" data-nav="pos">BUKA KASIR POS</button>
+              <button class="btn btn-gold-outline" data-nav="mutasi">MUTASI BARANG</button>
+              <button class="btn btn-gold-outline" data-nav="laporan">LAPORAN & HPP</button>
+              <button class="btn btn-outline" data-nav="pengaturan">SYNC SHEETS</button>
+            </div>
+          </div>
+        `;
+      } else if (state.tab === "mitra") {
+        const mitras = db.MITRA_EVENT.filter(m => m.Tipe !== "PUSAT");
+        mainHtml = `
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+            <div><h2 class="serif" style="font-size:20px">Mitra & Konsinyasi</h2><p style="font-size:12px;color:var(--muted)">Distribusi stok ke mitra butik & retur ke Gudang Pusat.</p></div>
+            <button class="btn btn-gold" data-act="open-add-mitra">+ Mitra Baru</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+            ${mitras.map(m => {
+              const q = db.STOK_KANAL.filter(s => s.ID_Kanal === m.ID_Kanal).reduce((a,b)=>a+Number(b.Stok_Tersedia||0),0);
+              return `<div class="card"><div style="font-weight:700;color:var(--gold-bright)">${esc(m.Nama_Kanal)}</div><div style="font-size:12px;color:var(--muted);margin-top:4px">PIC: ${esc(m.PIC)} · ${esc(m.Kontak)}</div><div class="tabular" style="margin-top:8px;font-weight:700">${q} pcs tersedia</div></div>`;
+            }).join("")}
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Kanal Mitra</th><th>SKU & Barang</th><th class="text-right">Stok Mitra</th><th class="text-right">Aksi</th></tr></thead>
+              <tbody>
+                ${db.STOK_KANAL.filter(s => Number(s.Stok_Tersedia) > 0).map(s => `
+                  <tr>
+                    <td><strong>${esc(s.Nama_Kanal)}</strong></td>
+                    <td><div>${esc(s.Nama_Barang)}</div><div class="mono" style="font-size:11px;color:var(--muted)">${esc(s.Kode_SKU)}</div></td>
+                    <td class="text-right tabular"><strong>${s.Stok_Tersedia} pcs</strong></td>
+                    <td class="text-right"><button class="btn btn-outline" data-retur-mitra="${esc(s.ID_Kanal)}|${esc(s.Kode_SKU)}">Retur 1 pcs</button></td>
+                  </tr>
+                `).join("") || `<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px">Belum ada stok di mitra. Gunakan menu Mutasi untuk mengirim stok.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (state.tab === "event") {
+        mainHtml = `
+          <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+            <div><h2 class="serif" style="font-size:20px">Event & Bazar (LIST_EVENT & STOK_EVENT)</h2><p style="font-size:12px;color:var(--muted)">Alokasi stok bazar & Tutup Event dengan auto-retur sisa ke Gudang Pusat.</p></div>
+            <button class="btn btn-gold" data-act="open-add-event">+ Buat Event</button>
+          </div>
+          ${db.LIST_EVENT.map(ev => {
+            const rows = db.STOK_EVENT.filter(se => se.ID_Event === ev.ID_Event);
+            return `
+              <div class="card" style="display:flex;flex-direction:column;gap:12px">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+                  <div>
+                    <div style="font-weight:700;font-size:15px">${esc(ev.Nama_Event)} <span style="font-size:11px;color:${ev.Status==='AKTIF'?'var(--green)':'var(--muted)'}">(${esc(ev.Status)})</span></div>
+                    <div style="font-size:12px;color:var(--muted)">${esc(ev.Lokasi)} · ${esc(ev.Tanggal_Mulai)} s/d ${esc(ev.Tanggal_Selesai)}</div>
+                  </div>
+                  ${ev.Status === "AKTIF" ? `<button class="btn btn-danger" data-close-event="${esc(ev.ID_Event)}">Tutup Event & Auto-Retur Sisa</button>` : ""}
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>SKU / Artikel</th><th class="text-right">Alokasi</th><th class="text-right">Terjual</th><th class="text-right">Sisa Event</th></tr></thead>
+                    <tbody>
+                      ${rows.map(r => `<tr><td>${esc(r.Nama_Barang)} <span class="mono" style="color:var(--muted)">(${esc(r.Kode_SKU)})</span></td><td class="text-right tabular">${r.Stok_Alokasi}</td><td class="text-right tabular" style="color:var(--green)">${r.Stok_Terjual}</td><td class="text-right tabular" style="color:var(--gold-bright)"><strong>${r.Stok_Sisa}</strong></td></tr>`).join("") || `<tr><td colspan="4" style="text-align:center;color:var(--muted)">Belum ada alokasi stok.</td></tr>`}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        `;
+      } else if (state.tab === "pos") {
+        const channels = [
+          { id: "KNL-PUSAT", nama: "Gudang Pusat (Bandung)" },
+          ...db.MITRA_EVENT.filter(m => m.Tipe !== "PUSAT").map(m => ({ id: m.ID_Kanal, nama: m.Nama_Kanal })),
+          ...db.LIST_EVENT.filter(e => e.Status === "AKTIF").map(e => ({ id: e.ID_Event, nama: "Event: " + e.Nama_Event }))
+        ];
+        const q = state.search.toLowerCase().trim();
+        const sub = state.posCart.reduce((s,c)=>s+c.Harga_Jual*c.Qty,0);
+        const disc = Math.min(sub, Math.max(0, Number(state.posDiskon)||0));
+        const net = Math.max(0, sub - disc);
+        mainHtml = `
+          <div class="pos-layout">
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div class="card" style="display:flex;gap:10px;align-items:end;flex-wrap:wrap">
+                <div style="flex:1;min-width:200px">
+                  <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px">Lokasi / Kanal Penjualan</label>
+                  <select id="posKanalSel">${channels.map(c => `<option value="${esc(c.id)}" ${state.posKanal===c.id?"selected":""}>${esc(c.nama)}</option>`).join("")}</select>
+                </div>
+                <button class="btn btn-outline" data-act="toggle-sound">${getSetting("sound_enabled","true")==="true" ? "Suara: ON" : "Suara: MUTE"}</button>
+              </div>
+              <div class="pos-catalog">
+                ${db.PRODUK_PUSAT.filter(p => !q || (`${p.Kode_SKU} ${p.Nama_Barang}`).toLowerCase().includes(q)).map(p => {
+                  const avail = channelStock(state.posKanal, p.Kode_SKU);
+                  return `
+                    <button class="prod-card" ${avail<=0?"disabled style='opacity:0.4;cursor:not-allowed'":""} data-pos-add="${esc(p.Kode_SKU)}">
+                      <div>
+                        <div class="mono" style="font-size:10px;color:var(--muted)">${esc(p.Kode_SKU)}</div>
+                        <div style="font-size:12px;font-weight:600;margin-top:2px">${esc(p.Nama_Barang)}</div>
+                      </div>
+                      <div class="tabular" style="display:flex;justify-content:space-between;margin-top:10px;font-size:12px">
+                        <strong style="color:var(--gold-bright)">${rp(p.Harga_Jual)}</strong>
+                        <span style="color:${avail>0?"var(--green)":"var(--red)"}">Stok: ${avail}</span>
+                      </div>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+            <div class="card card-gold" style="display:flex;flex-direction:column;gap:12px">
+              <div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:8px">
+                <strong>Keranjang Kasir POS</strong>
+                <span class="tabular" style="font-size:12px;color:var(--muted)">${state.posCart.reduce((s,c)=>s+c.Qty,0)} item</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto">
+                ${state.posCart.map((c,i) => `
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0e0f12;padding:8px 10px;border-radius:8px;font-size:12px">
+                    <div style="min-width:0;flex:1">
+                      <div style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.Nama_Barang)}</div>
+                      <div class="tabular" style="font-size:11px;color:var(--muted)">${rp(c.Harga_Jual)} (maks ${c.Max_Stok})</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px">
+                      <button class="btn btn-outline" style="padding:2px 8px" data-cart-dec="${i}">-</button>
+                      <strong class="tabular">${c.Qty}</strong>
+                      <button class="btn btn-outline" style="padding:2px 8px" data-cart-inc="${i}">+</button>
+                    </div>
+                  </div>
+                `).join("") || `<div style="text-align:center;color:var(--muted);padding:20px;font-size:12px">Pilih produk untuk ditambahkan.</div>`}
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px">
+                <div><label style="color:var(--muted);font-size:11px">Tanggal</label><input type="date" id="posDateInp" value="${esc(state.posDate)}"/></div>
+                <div><label style="color:var(--muted);font-size:11px">Metode Bayar</label>
+                  <select id="posMetodeSel">
+                    ${["QRIS","Tunai","Transfer Bank","Kartu Debit/EDC"].map(m => `<option value="${m}" ${state.posMetode===m?"selected":""}>${m}</option>`).join("")}
+                  </select>
+                </div>
+                <div><label style="color:var(--muted);font-size:11px">Diskon (Rp)</label><input type="number" min="0" id="posDiskonInp" value="${state.posDiskon}"/></div>
+                <div><label style="color:var(--muted);font-size:11px">Catatan</label><input id="posNoteInp" value="${esc(state.posNote)}" placeholder="Opsional"/></div>
+              </div>
+              <div class="tabular" style="border-top:1px solid var(--border);padding-top:10px;font-size:12px;display:flex;flex-direction:column;gap:4px">
+                <div style="display:flex;justify-content:space-between;color:var(--muted)"><span>Subtotal</span><span>${rp(sub)}</span></div>
+                <div style="display:flex;justify-content:space-between;color:var(--red)"><span>Diskon</span><span>-${rp(disc)}</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:700;color:var(--gold-bright)"><span>Total Bayar</span><span>${rp(net)}</span></div>
+              </div>
+              <button class="btn btn-gold" style="width:100%;padding:11px" data-act="pos-checkout" ${state.posCart.length===0?"disabled":""}>PROSES & CETAK STRUK</button>
+            </div>
+          </div>
+        `;
+      } else if (state.tab === "mutasi") {
+        const mitras = db.MITRA_EVENT.filter(m => m.Tipe !== "PUSAT");
+        const evs = db.LIST_EVENT.filter(e => e.Status === "AKTIF");
+        mainHtml = `
+          <div class="card">
+            <h2 class="serif" style="font-size:20px;margin-bottom:10px">Mutasi Stok & Alokasi Mitra / Event</h2>
+            <form id="mutasiForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end">
+              <div><label style="font-size:11px;color:var(--muted)">Jenis</label>
+                <select name="jenis">
+                  <option value="TRANSFER_MITRA">Kirim ke Mitra</option>
+                  <option value="ALOKASI_EVENT">Alokasi ke Event</option>
+                  <option value="STOK_MASUK">Stok Masuk Pusat (+)</option>
+                  <option value="PENYESUAIAN">Penyesuaian Manual (+/-)</option>
+                </select>
+              </div>
+              <div><label style="font-size:11px;color:var(--muted)">Artikel</label>
+                <select name="sku">${db.PRODUK_PUSAT.map(p => `<option value="${esc(p.Kode_SKU)}" ${state.selectedSku===p.Kode_SKU?"selected":""}>${esc(p.Kode_SKU)} — ${esc(p.Nama_Barang)} (${p.Stok_Pusat})</option>`).join("")}</select>
+              </div>
+              <div><label style="font-size:11px;color:var(--muted)">Tujuan (Mitra/Event)</label>
+                <select name="target">
+                  ${mitras.map(m => `<option value="${esc(m.ID_Kanal)}">Mitra: ${esc(m.Nama_Kanal)}</option>`).join("")}
+                  ${evs.map(e => `<option value="${esc(e.ID_Event)}">Event: ${esc(e.Nama_Event)}</option>`).join("")}
+                </select>
+              </div>
+              <div><label style="font-size:11px;color:var(--muted)">Qty</label><input type="number" name="qty" value="2"/></div>
+              <div><label style="font-size:11px;color:var(--muted)">Keterangan</label><input name="ket" placeholder="Catatan mutasi"/></div>
+              <button class="btn btn-gold" type="submit">Proses Mutasi</button>
+            </form>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Waktu / ID</th><th>Jenis</th><th>Sumber → Tujuan</th><th>Artikel</th><th class="text-right">Qty</th><th>Keterangan</th></tr></thead>
+              <tbody>
+                ${db.LOG_MUTASI.map(l => `<tr><td class="tabular"><div class="mono" style="color:var(--gold-bright)">${esc(l.ID_Mutasi)}</div><div style="font-size:11px;color:var(--muted)">${esc(l.Tanggal)}</div></td><td>${esc(l.Jenis_Mutasi)}</td><td>${esc(l.Sumber)} → ${esc(l.Tujuan)}</td><td>${esc(l.Nama_Barang)}</td><td class="text-right tabular"><strong>${l.Qty}</strong></td><td style="color:var(--muted)">${esc(l.Keterangan)}</td></tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (state.tab === "retur") {
+        mainHtml = `
+          <div class="card"><h2 class="serif" style="font-size:20px">Retur / Tukar Barang & Edit Transaksi</h2><p style="font-size:12px;color:var(--muted)">Kelola struk, retur/tukar item dengan penyesuaian stok otomatis, atau batalkan transaksi.</p></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Invoice / Tgl</th><th>Kanal & Item</th><th>Status</th><th class="text-right">Total Bersih</th><th class="text-right">Aksi</th></tr></thead>
+              <tbody>
+                ${db.TRANSAKSI_POS.map(tx => `
+                  <tr>
+                    <td class="tabular"><strong class="mono" style="color:var(--gold-bright)">${esc(tx.No_Invoice)}</strong><div style="font-size:11px;color:var(--muted)">${esc(tx.Tanggal_Transaksi)} · ${esc(tx.Metode_Bayar)}</div></td>
+                    <td><strong>${esc(tx.Nama_Kanal)}</strong><div style="font-size:11px;color:var(--muted)">${(()=>{ try{return JSON.parse(tx.Detail_Items_JSON).map(i=>`${esc(i.Nama_Barang)} (${i.Qty}×)`).join(", ")}catch{return ""} })()}</div></td>
+                    <td><strong style="color:${tx.Status==='LUNAS'?'var(--green)':tx.Status==='DIBATALKAN'?'var(--red)':'var(--amber)'}">${esc(tx.Status)}</strong></td>
+                    <td class="text-right tabular"><strong>${rp(tx.Total_Bersih)}</strong></td>
+                    <td class="text-right" style="white-space:nowrap">
+                      <button class="btn btn-outline" data-print-tx="${esc(tx.No_Invoice)}">Struk</button>
+                      ${tx.Status!=="DIBATALKAN" ? `<button class="btn btn-gold-outline" data-retur-tx="${esc(tx.No_Invoice)}">Retur/Tukar</button> <button class="btn btn-danger" data-del-tx="${esc(tx.No_Invoice)}">Batal</button>` : ""}
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (state.tab === "laporan") {
+        const txs = db.TRANSAKSI_POS.filter(t => {
+          if (t.Status === "DIBATALKAN") return false;
+          if (state.repKanal !== "ALL" && t.ID_Kanal !== state.repKanal) return false;
+          if (state.repFrom && t.Tanggal_Transaksi < state.repFrom) return false;
+          if (state.repTo && t.Tanggal_Transaksi > state.repTo) return false;
+          return true;
+        });
+        const kotor = txs.reduce((s,t)=>s+Number(t.Subtotal||0),0);
+        const disk = txs.reduce((s,t)=>s+Number(t.Diskon_Nominal||0),0);
+        const bersih = txs.reduce((s,t)=>s+Number(t.Total_Bersih||0),0);
+        const hpp = txs.reduce((s,t)=>{ try{return s+JSON.parse(t.Detail_Items_JSON||"[]").reduce((a,i)=>a+(Number(i.Harga_Modal||0)*Number(i.Qty||0)),0)}catch{return s;} },0);
+        const laba = bersih - hpp;
+        mainHtml = `
+          <div class="card" style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+              <div><h2 class="serif" style="font-size:20px">Laporan Penjualan & Kalkulator Laba (HPP)</h2><p style="font-size:12px;color:var(--muted)">Format cetak A4 / PDF mengikuti desain laporan resmi RYaNi.</p></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn btn-outline" data-act="print-stock-rep">Cetak Laporan Stok (A4)</button>
+                <button class="btn btn-gold" data-act="print-sales-rep">Cetak / PDF Laporan Penjualan</button>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;font-size:12px">
+              <div><label style="color:var(--muted);font-size:11px">Kanal</label>
+                <select id="repKanalSel">
+                  <option value="ALL">Semua Kanal</option>
+                  ${db.MITRA_EVENT.map(m => `<option value="${esc(m.ID_Kanal)}" ${state.repKanal===m.ID_Kanal?"selected":""}>${esc(m.Nama_Kanal)}</option>`).join("")}
+                  ${db.LIST_EVENT.map(e => `<option value="${esc(e.ID_Event)}" ${state.repKanal===e.ID_Event?"selected":""}>Event: ${esc(e.Nama_Event)}</option>`).join("")}
+                </select>
+              </div>
+              <div><label style="color:var(--muted);font-size:11px">Dari Tanggal</label><input type="date" id="repFromInp" value="${esc(state.repFrom)}"/></div>
+              <div><label style="color:var(--muted);font-size:11px">Sampai Tanggal</label><input type="date" id="repToInp" value="${esc(state.repTo)}"/></div>
+              <label style="display:flex;align-items:center;gap:8px;padding-top:16px"><input type="checkbox" style="width:auto" id="repHppChk" ${state.repHpp?"checked":""}/> Sertakan HPP di PDF</label>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px" class="tabular">
+            <div class="card"><div style="font-size:11px;color:var(--muted)">Omzet Kotor</div><strong style="font-size:17px">${rp(kotor)}</strong></div>
+            <div class="card"><div style="font-size:11px;color:var(--muted)">Total Diskon</div><strong style="font-size:17px;color:var(--red)">-${rp(disk)}</strong></div>
+            <div class="card card-gold"><div style="font-size:11px;color:var(--gold)">Total Bersih</div><strong style="font-size:17px;color:var(--gold-bright)">${rp(bersih)}</strong></div>
+            <div class="card"><div style="font-size:11px;color:var(--muted)">Total HPP</div><strong style="font-size:17px">${rp(hpp)}</strong></div>
+            <div class="card"><div style="font-size:11px;color:var(--green)">Estimasi Laba Bersih</div><strong style="font-size:17px;color:var(--green)">${rp(laba)}</strong></div>
+          </div>
+        `;
+      } else if (state.tab === "pengaturan") {
+        const pinAktif = getSetting("pin_aktif", "false") === "true";
+        mainHtml = `
+          <div class="card card-gold" style="display:flex;flex-direction:column;gap:12px">
+            <h2 class="serif" style="font-size:20px">Sinkronisasi Google Sheets & Mode Demo</h2>
+            <div><label style="font-size:11px;color:var(--muted)">URL Google Apps Script</label><input id="gasUrlInp" value="${esc(getSetting("gas_url", DEFAULT_GAS_URL))}"/></div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <button class="btn btn-gold" data-act="save-gas">Simpan Endpoint</button>
+              <button class="btn btn-gold-outline" data-act="pull-gas">Tarik Data (Google Sheets)</button>
+              <button class="btn btn-gold-outline" data-act="push-gas">Kirim Data (Sync Semua)</button>
+              <button class="btn btn-outline" data-act="load-demo">Muat Mode Demo / Reset</button>
+            </div>
+          </div>
+
+          <div class="card" style="display:flex;flex-direction:column;gap:12px">
+            <h3 style="font-size:15px">Logo Brand RYaNi, Struk & Watermark</h3>
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+              <div class="brand-logo-wrap" style="width:90px;height:66px"><img src="${logo}" alt="RYaNi"/></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <label class="btn btn-gold-outline" style="cursor:pointer">Upload / Ganti Logo<input type="file" accept="image/*" style="display:none" id="logoFileInp"/></label>
+                <button class="btn btn-outline" data-act="reset-logo">Pakai Logo Bawaan</button>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+              <div><label style="font-size:11px;color:var(--muted)">Nama Butik</label><input id="setNamaInp" value="${esc(getSetting("nama_butik","Butik RYaNi"))}"/></div>
+              <div><label style="font-size:11px;color:var(--muted)">Slogan Struk</label><input id="setSloganInp" value="${esc(getSetting("slogan_struk","SYAR'I KAN HIJABMU"))}"/></div>
+              <div><label style="font-size:11px;color:var(--muted)">Alamat</label><input id="setAlamatInp" value="${esc(getSetting("alamat_butik",""))}"/></div>
+              <div><label style="font-size:11px;color:var(--muted)">Kontak</label><input id="setKontakInp" value="${esc(getSetting("kontak_butik",""))}"/></div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
+              <label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" style="width:auto" id="setWmChk" ${getSetting("tampil_watermark","true")==="true"?"checked":""}/> Watermark Logo di Struk</label>
+              <button class="btn btn-gold" data-act="save-identity">Simpan Identitas</button>
+            </div>
+          </div>
+
+          <div class="card" style="display:flex;flex-direction:column;gap:10px">
+            <h3 style="font-size:15px">Keamanan PIN (${pinAktif ? "AKTIF" : "NONAKTIF"})</h3>
+            <div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap">
+              <div style="width:160px"><label style="font-size:11px;color:var(--muted)">PIN (4-6 digit)</label><input type="password" id="pinCodeInp" maxlength="6" value="${esc(getSetting("pin_kode","1234"))}"/></div>
+              <button class="btn btn-gold" data-act="enable-pin">${pinAktif ? "Perbarui PIN" : "Aktifkan PIN"}</button>
+              ${pinAktif ? `<button class="btn btn-danger" data-act="disable-pin">Nonaktifkan PIN</button>` : ""}
+            </div>
+          </div>
+
+          <div class="card" style="display:flex;flex-direction:column;gap:10px">
+            <h3 style="font-size:15px">Kode Google Apps Script (8 Sheet: termasuk LIST_EVENT & STOK_EVENT)</h3>
+            <button class="btn btn-outline" style="align-self:flex-start" data-act="copy-gs">Salin Kode.gs ke Clipboard</button>
+            <pre class="mono" style="background:#0a0b0d;padding:12px;border-radius:8px;font-size:10px;max-height:180px;overflow:auto;color:#ccc">${esc(GAS_TEMPLATE)}</pre>
+          </div>
+        `;
+      }
+
+      root.innerHTML = `
+        <div class="app-shell">
+          <aside class="sidebar no-print">
+            <div class="brand-box">
+              <div class="brand-logo-wrap"><img src="${logo}" alt="RYaNi Logo"/></div>
+              <div><div class="brand-title serif">RYaNi</div><div class="brand-sub">${esc(getSetting("slogan_struk","SYAR'I KAN HIJABMU"))}</div></div>
+            </div>
+            <nav class="nav-list">
+              ${navDefs.map(([id, label]) => `<button class="nav-btn ${state.tab===id?"active":""}" data-nav="${id}">${label}</button>`).join("")}
+            </nav>
+            <div class="sidebar-foot">
+              <div class="sidebar-stat tabular">
+                <div class="sidebar-stat-row"><span style="color:var(--muted)">Stok Pusat:</span><strong>${totalStok} pcs</strong></div>
+                <div class="sidebar-stat-row" style="margin-top:4px"><span style="color:var(--amber)">Low Stock:</span><strong style="color:var(--amber)">${lowCount} SKU</strong></div>
+              </div>
+            </div>
+          </aside>
+
+          <div class="main-wrap">
+            <header class="topbar no-print">
+              <div class="topbar-row">
+                <div class="topbar-left">
+                  <div class="mobile-brand">
+                    <div class="brand-logo-wrap" style="width:42px;height:34px"><img src="${logo}" alt="RYaNi"/></div>
+                    <strong class="serif" style="color:var(--gold-bright)">RYaNi</strong>
+                  </div>
+                  <span style="font-size:12px;color:var(--muted)">Pusat, Mitra & Event</span>
+                </div>
+                <div class="topbar-right">
+                  <input class="search-box" id="globalSearchInp" value="${esc(state.search)}" placeholder="Cari produk, SKU, warna..."/>
+                  <button class="btn btn-outline" data-nav="pengaturan">${esc(state.syncLabel)}</button>
+                  <button class="btn btn-gold" data-nav="pos">KASIR POS</button>
+                </div>
+              </div>
+            </header>
+
+            <main class="content no-print">${mainHtml}</main>
+          </div>
+
+          <nav class="mobile-nav no-print">
+            <button class="${state.tab==="overview"?"active":""}" data-nav="overview">Overview</button>
+            <button class="${state.tab==="stok_pusat"?"active":""}" data-nav="stok_pusat">Stok</button>
+            <button class="${state.tab==="pos"?"active":""}" data-nav="pos">Kasir</button>
+            <button class="${state.tab==="mitra"||state.tab==="event"?"active":""}" data-nav="mitra">Mitra</button>
+            <button class="${["mutasi","retur","laporan","pengaturan","event"].includes(state.tab)?"active":""}" data-act="mobile-more">Menu</button>
+          </nav>
+        </div>
+
+        ${state.modal ? renderModal() : ""}
+        ${state.pinPrompt ? renderPinModal() : ""}
+        ${state.printDoc ? renderPrintOverlay() : ""}
+        ${state.toast ? `<div class="toast no-print">${esc(state.toast)}</div>` : ""}
+      `;
+
+      bindEvents();
+    }
+
+    function renderPinModal() {
+      return `
+        <div class="modal-backdrop no-print">
+          <div class="modal-box" style="max-width:360px">
+            <h3 style="margin-bottom:6px">Verifikasi PIN Keamanan</h3>
+            <p style="font-size:12px;color:var(--muted);margin-bottom:12px">${esc(state.pinPrompt.label)}</p>
+            <form id="pinVerifyForm" style="display:flex;flex-direction:column;gap:10px">
+              <input type="password" inputmode="numeric" id="pinVerifyInp" placeholder="Masukkan PIN" autofocus style="text-align:center;font-size:18px;letter-spacing:0.4em"/>
+              ${state.pinPrompt.err ? `<div style="color:var(--red);font-size:12px">${esc(state.pinPrompt.err)}</div>` : ""}
+              <div style="display:flex;justify-content:flex-end;gap:8px">
+                <button type="button" class="btn btn-outline" data-act="close-pin">Batal</button>
+                <button type="submit" class="btn btn-gold">Konfirmasi</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderModal() {
+      const m = state.modal;
+      if (m.type === "mobile-more") {
+        return `
+          <div class="modal-backdrop no-print">
+            <div class="modal-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                <strong class="serif" style="font-size:18px;color:var(--gold-bright)">Menu Operasional</strong>
+                <button class="btn btn-outline" data-act="close-modal">Tutup</button>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <button class="btn btn-outline" data-nav="event">Event & Bazar</button>
+                <button class="btn btn-outline" data-nav="mutasi">Mutasi & Alokasi</button>
+                <button class="btn btn-outline" data-nav="retur">Retur & Tukar</button>
+                <button class="btn btn-outline" data-nav="laporan">Laporan & HPP</button>
+                <button class="btn btn-gold-outline" style="grid-column:span 2" data-nav="pengaturan">Pengaturan / Sync</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      if (m.type === "prod") {
+        const p = m.prod || { Kode_SKU: genId("RY"), Nama_Barang:"", Kategori:"Gamis / Abaya", Warna:"", Ukuran:"All Size", Harga_Modal:150000, Harga_Jual:285000, Stok_Pusat:10, Min_Stok:5 };
+        return `
+          <div class="modal-backdrop no-print">
+            <div class="modal-box">
+              <h3 style="margin-bottom:12px">${m.isEdit ? "Edit Artikel " + esc(p.Kode_SKU) : "Tambah Artikel Baru"}</h3>
+              <form id="prodForm" style="display:flex;flex-direction:column;gap:10px;font-size:12px">
+                <input type="hidden" name="isEdit" value="${m.isEdit ? "1" : "0"}"/>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                  <div><label>Kode SKU</label><input name="sku" value="${esc(p.Kode_SKU)}" ${m.isEdit?"readonly":""} required/></div>
+                  <div><label>Kategori</label><select name="kat">${CATEGORIES.map(c=>`<option value="${esc(c)}" ${p.Kategori===c?"selected":""}>${esc(c)}</option>`).join("")}</select></div>
+                </div>
+                <div><label>Nama Barang</label><input name="nama" value="${esc(p.Nama_Barang)}" required/></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                  <div><label>Warna</label><input name="warna" value="${esc(p.Warna)}"/></div>
+                  <div><label>Ukuran</label><input name="ukuran" value="${esc(p.Ukuran)}"/></div>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+                  <div><label>HPP</label><input type="number" name="modal" value="${p.Harga_Modal}"/></div>
+                  <div><label>Jual</label><input type="number" name="jual" value="${p.Harga_Jual}"/></div>
+                  <div><label>Stok</label><input type="number" name="stok" value="${p.Stok_Pusat}"/></div>
+                  <div><label>Min</label><input type="number" name="min" value="${p.Min_Stok}"/></div>
+                </div>
+                <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">
+                  <button type="button" class="btn btn-outline" data-act="close-modal">Batal</button>
+                  <button type="submit" class="btn btn-gold">Simpan</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        `;
+      }
+      if (m.type === "mitra") {
+        return `
+          <div class="modal-backdrop no-print">
+            <div class="modal-box">
+              <h3 style="margin-bottom:12px">Tambah Mitra Konsinyasi</h3>
+              <form id="mitraForm" style="display:flex;flex-direction:column;gap:10px">
+                <input name="nama" placeholder="Nama Mitra / Galeri *" required/>
+                <input name="pic" placeholder="Nama PIC"/>
+                <input name="kontak" placeholder="Kontak WA"/>
+                <div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="btn btn-outline" data-act="close-modal">Batal</button><button type="submit" class="btn btn-gold">Simpan</button></div>
+              </form>
+            </div>
+          </div>
+        `;
+      }
+      if (m.type === "event") {
+        return `
+          <div class="modal-backdrop no-print">
+            <div class="modal-box">
+              <h3 style="margin-bottom:12px">Buat Event / Bazar Baru</h3>
+              <form id="eventForm" style="display:flex;flex-direction:column;gap:10px">
+                <input name="nama" placeholder="Nama Event *" required/>
+                <input name="lokasi" placeholder="Lokasi Mall / Bazar"/>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                  <input type="date" name="mulai" value="${todayISO()}"/>
+                  <input type="date" name="selesai" value="${todayISO()}"/>
+                </div>
+                <div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="btn btn-outline" data-act="close-modal">Batal</button><button type="submit" class="btn btn-gold">Simpan</button></div>
+              </form>
+            </div>
+          </div>
+        `;
+      }
+      if (m.type === "retur") {
+        const tx = m.tx;
+        const items = JSON.parse(tx.Detail_Items_JSON || "[]");
+        return `
+          <div class="modal-backdrop no-print">
+            <div class="modal-box">
+              <h3 style="margin-bottom:10px">Retur / Tukar Barang (${esc(tx.No_Invoice)})</h3>
+              <form id="returForm" style="display:flex;flex-direction:column;gap:10px">
+                <input type="hidden" name="inv" value="${esc(tx.No_Invoice)}"/>
+                <select name="kind"><option value="TUKAR">Tukar Barang (Ganti SKU/Size)</option><option value="RETUR">Retur Kembali Stok</option></select>
+                <select name="retSku">${items.map(i=>`<option value="${esc(i.Kode_SKU)}">${esc(i.Nama_Barang)} (Qty ${i.Qty})</option>`).join("")}</select>
+                <input type="number" name="qty" min="1" value="1"/>
+                <select name="exSku">${db.PRODUK_PUSAT.map(p=>`<option value="${esc(p.Kode_SKU)}">Pengganti: ${esc(p.Nama_Barang)} (${rp(p.Harga_Jual)})</option>`).join("")}</select>
+                <input name="note" placeholder="Alasan retur/tukar"/>
+                <div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" class="btn btn-outline" data-act="close-modal">Batal</button><button type="submit" class="btn btn-gold">Proses</button></div>
+              </form>
+            </div>
+          </div>
+        `;
+      }
+      return "";
+    }
+
+    function renderPrintOverlay() {
+      const d = state.printDoc;
+      const logo = logoImg();
+      const wm = getSetting("tampil_watermark","true")==="true";
+      let body = "";
+      if (d.kind === "receipt") {
+        const tx = d.tx;
+        const items = JSON.parse(tx.Detail_Items_JSON || "[]");
+        const w = d.mode === "80mm" ? "320px" : "240px";
+        body = `
+          <div class="receipt-box" style="width:${w}">
+            ${wm ? `<div class="receipt-watermark"><img src="${logo}" alt=""/></div>` : ""}
+            <div style="position:relative;z-index:2">
+              <div style="text-align:center;border-bottom:1px dashed #999;padding-bottom:8px;margin-bottom:8px">
+                <div style="background:#0d0e11;width:86px;height:54px;margin:0 auto 6px;padding:4px;border-radius:4px;display:flex;align-items:center;justify-content:center"><img src="${logo}" style="max-width:100%;max-height:100%;object-fit:contain"/></div>
+                <div style="font-weight:700;font-size:13px">${esc(getSetting("nama_butik","Butik RYaNi"))}</div>
+                <div style="font-size:9px;letter-spacing:0.15em">${esc(getSetting("slogan_struk","SYAR'I KAN HIJABMU"))}</div>
+                <div style="font-size:9px;color:#555">${esc(getSetting("alamat_butik",""))}</div>
+              </div>
+              <div style="border-bottom:1px dashed #999;padding-bottom:6px;margin-bottom:6px;font-size:10px">
+                <div style="display:flex;justify-content:space-between"><span>No:</span><strong>${esc(tx.No_Invoice)}</strong></div>
+                <div style="display:flex;justify-content:space-between"><span>Tgl:</span><span>${esc(tx.Tanggal_Transaksi)}</span></div>
+                <div style="display:flex;justify-content:space-between"><span>Kanal:</span><span>${esc(tx.Nama_Kanal)}</span></div>
+                <div style="display:flex;justify-content:space-between"><span>Bayar:</span><span>${esc(tx.Metode_Bayar)}</span></div>
+              </div>
+              <div style="border-bottom:1px dashed #999;padding-bottom:6px;margin-bottom:6px">
+                ${items.map(i=>`<div style="margin-bottom:4px"><strong>${esc(i.Nama_Barang)}</strong><div style="display:flex;justify-content:space-between"><span>${i.Qty} x ${rp(i.Harga_Jual)}</span><strong>${rp(i.Subtotal_Item)}</strong></div></div>`).join("")}
+              </div>
+              <div class="tabular" style="font-size:11px">
+                <div style="display:flex;justify-content:space-between"><span>Subtotal</span><span>${rp(tx.Subtotal)}</span></div>
+                ${tx.Diskon_Nominal>0?`<div style="display:flex;justify-content:space-between"><span>Diskon</span><span>-${rp(tx.Diskon_Nominal)}</span></div>`:""}
+                <div style="display:flex;justify-content:space-between;font-weight:700;font-size:13px;border-top:1px solid #ccc;padding-top:4px;margin-top:4px"><span>TOTAL</span><span>${rp(tx.Total_Bersih)}</span></div>
+              </div>
+              <div style="text-align:center;font-size:9px;color:#555;margin-top:10px">Terima Kasih Telah Berbelanja<br/>${esc(getSetting("slogan_struk","SYAR'I KAN HIJABMU"))}</div>
+            </div>
+          </div>
+        `;
+      } else if (d.kind === "sales") {
+        const txs = d.txs;
+        const sub = txs.reduce((s,t)=>s+Number(t.Subtotal||0),0);
+        const disc = txs.reduce((s,t)=>s+Number(t.Diskon_Nominal||0),0);
+        const net = txs.reduce((s,t)=>s+Number(t.Total_Bersih||0),0);
+        const hpp = txs.reduce((s,t)=>{ try{return s+JSON.parse(t.Detail_Items_JSON||"[]").reduce((a,i)=>a+(Number(i.Harga_Modal||0)*Number(i.Qty||0)),0)}catch{return s;} },0);
+        body = `
+          <div class="a4-sheet">
+            <div>
+              <div class="a4-header">
+                <div style="display:flex;align-items:center;gap:14px;padding:20px 26px">
+                  <div style="width:86px;height:60px;background:#08090c;border:1px solid rgba(240,155,20,0.4);border-radius:4px;padding:4px;display:flex;align-items:center;justify-content:center"><img src="${logo}" style="max-width:100%;max-height:100%;object-fit:contain"/></div>
+                  <div><div style="font-size:18px;font-weight:700">${esc(getSetting("nama_butik","Butik RYaNi"))}</div><div style="font-size:10px;letter-spacing:0.2em;color:#f0b43c;font-weight:600">${esc(getSetting("slogan_struk","SYAR'I KAN HIJABMU"))}</div></div>
+                </div>
+                <div class="a4-slant">
+                  <div style="font-size:21px;font-weight:800;color:#f09b14">LAPORAN PENJUALAN</div>
+                  <div class="tabular" style="font-size:11px;margin-top:4px">ID NO : RPT-${todayISO().replace(/-/g,"")}</div>
+                  <div class="tabular" style="font-size:10px;color:#cbd5e1">Periode: ${esc(d.from||"Awal")} s/d ${esc(d.to||todayISO())}</div>
+                </div>
+              </div>
+              <div class="a4-strip"><div style="width:45%;background:#f09b14"></div><div style="flex:1;background:#fff"></div></div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:20px 28px;font-size:11px">
+                <div>
+                  <div class="a4-info-label"><span>Sumber / Kanal & Periode :</span><span></span></div>
+                  <div><strong>${esc(d.kanalLabel)}</strong></div>
+                  <div style="color:#4b5563">Transaksi Aktif: ${txs.length} Struk</div>
+                </div>
+                <div>
+                  <div class="a4-info-label"><span>Diterbitkan Oleh :</span><span></span></div>
+                  <div><strong>${esc(getSetting("nama_butik","Butik RYaNi"))}</strong></div>
+                  <div style="color:#4b5563">${esc(getSetting("alamat_butik",""))}</div>
+                  <div style="color:#4b5563">Dicetak: ${todayISO()}</div>
+                </div>
+              </div>
+
+              <div style="padding:0 28px">
+                <table class="a4-table">
+                  <thead><tr><th>TANGGAL / INVOICE</th><th>KANAL & ITEM</th><th class="text-right">SUBTOTAL</th><th class="text-right">DISKON</th><th class="text-right">TOTAL</th></tr></thead>
+                  <tbody>
+                    ${txs.map(t=>`<tr><td class="tabular"><strong>${esc(t.No_Invoice)}</strong><br/>${esc(t.Tanggal_Transaksi)}</td><td><strong>${esc(t.Nama_Kanal)}</strong><br/>${(()=>{try{return JSON.parse(t.Detail_Items_JSON).map(i=>`${esc(i.Nama_Barang)} (${i.Qty}×)`).join("<br/>")}catch{return ""}})()}</td><td class="text-right tabular">${rp(t.Subtotal)}</td><td class="text-right tabular">${t.Diskon_Nominal>0?"-"+rp(t.Diskon_Nominal):"Rp 0"}</td><td class="text-right tabular"><strong>${rp(t.Total_Bersih)}</strong></td></tr>`).join("")}
+                  </tbody>
+                </table>
+              </div>
+
+              <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:24px;padding:22px 28px;font-size:11px">
+                <div>
+                  <div class="a4-info-label"><span>Catatan & Ringkasan Laba :</span><span></span></div>
+                  ${d.includeHpp ? `<div class="tabular">Modal HPP: <strong>${rp(hpp)}</strong> · Laba Bersih: <strong style="color:#047857">${rp(net-hpp)}</strong></div>` : ""}
+                  <p style="color:#4b5563;margin-top:8px">Laporan penjualan resmi ${esc(getSetting("nama_butik","Butik RYaNi"))} — ${esc(getSetting("slogan_struk","SYAR'I KAN HIJABMU"))}.</p>
+                </div>
+                <div class="tabular">
+                  <div style="display:flex;justify-content:space-between;padding:4px 8px"><span>Subtotal :</span><strong>${rp(sub)}</strong></div>
+                  <div style="display:flex;justify-content:space-between;padding:4px 8px"><span>Diskon :</span><strong>-${rp(disc)}</strong></div>
+                  <div style="display:flex;justify-content:space-between;background:#f09b14;color:#0f1724;font-weight:800;font-size:13px;padding:8px 10px;margin-top:6px"><span>TOTAL BERSIH</span><span>${rp(net)}</span></div>
+                  <div style="margin-top:36px;text-align:center"><div style="border-bottom:2px solid #0f1724;width:180px;margin:0 auto 4px;padding-bottom:2px;font-weight:700">${esc(getSetting("nama_kasir_default","Admin Ryani"))}</div><div style="font-size:9px;letter-spacing:0.15em">TANDA TANGAN</div></div>
+                </div>
+              </div>
+            </div>
+            <div style="height:22px;display:flex"><div style="width:55%;background:#f09b14"></div><div style="flex:1;background:#0f1724"></div></div>
+          </div>
+        `;
+      } else if (d.kind === "stock") {
+        body = `
+          <div class="a4-sheet">
+            <div>
+              <div class="a4-header">
+                <div style="display:flex;align-items:center;gap:14px;padding:20px 26px">
+                  <div style="width:86px;height:60px;background:#08090c;border-radius:4px;padding:4px;display:flex;align-items:center;justify-content:center"><img src="${logo}" style="max-width:100%;max-height:100%;object-fit:contain"/></div>
+                  <div><div style="font-size:18px;font-weight:700">${esc(getSetting("nama_butik","Butik RYaNi"))}</div><div style="font-size:10px;letter-spacing:0.2em;color:#f0b43c">${esc(getSetting("slogan_struk","SYAR'I KAN HIJABMU"))}</div></div>
+                </div>
+                <div class="a4-slant"><div style="font-size:21px;font-weight:800;color:#f09b14">LAPORAN STOK</div><div style="font-size:11px;margin-top:4px">${todayISO()}</div></div>
+              </div>
+              <div class="a4-strip"><div style="width:45%;background:#f09b14"></div><div style="flex:1;background:#fff"></div></div>
+              <div style="padding:20px 28px">
+                <table class="a4-table">
+                  <thead><tr><th>SKU / ARTIKEL</th><th>KATEGORI</th><th class="text-right">PUSAT</th><th class="text-right">MITRA</th><th class="text-right">EVENT</th><th class="text-right">HARGA JUAL</th></tr></thead>
+                  <tbody>
+                    ${db.PRODUK_PUSAT.map(p=>{
+                      const m=db.STOK_KANAL.filter(k=>k.Kode_SKU===p.Kode_SKU).reduce((s,k)=>s+Number(k.Stok_Tersedia||0),0);
+                      const e=db.STOK_EVENT.filter(x=>x.Kode_SKU===p.Kode_SKU).reduce((s,x)=>s+Number(x.Stok_Sisa||0),0);
+                      return `<tr><td><strong>${esc(p.Nama_Barang)}</strong><br/><span style="color:#666">${esc(p.Kode_SKU)}</span></td><td>${esc(p.Kategori)}</td><td class="text-right tabular"><strong>${p.Stok_Pusat}</strong></td><td class="text-right tabular">${m}</td><td class="text-right tabular">${e}</td><td class="text-right tabular">${rp(p.Harga_Jual)}</td></tr>`;
+                    }).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div style="height:22px;display:flex"><div style="width:55%;background:#f09b14"></div><div style="flex:1;background:#0f1724"></div></div>
+          </div>
+        `;
+      } else if (d.kind === "label") {
+        const p = d.p;
+        body = `<div style="background:#fff;color:#111827;width:280px;padding:16px;border:2px solid #0f1724;border-radius:6px"><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ccc;padding-bottom:8px;margin-bottom:8px"><img src="${logo}" style="height:34px;background:#000;padding:3px;border-radius:4px"/><strong style="font-size:11px">${esc(getSetting("nama_butik","Butik RYaNi"))}</strong></div><div style="font-weight:700;font-size:14px">${esc(p.Nama_Barang)}</div><div style="font-size:11px;color:#555;margin:4px 0">${esc(p.Warna)} · ${esc(p.Ukuran)}</div><div style="display:flex;justify-content:space-between;align-items:end;border-top:1px dashed #999;padding-top:8px;margin-top:8px"><span class="mono">${esc(p.Kode_SKU)}</span><strong style="font-size:16px">${rp(p.Harga_Jual)}</strong></div></div>`;
+      }
+
+      return `
+        <div class="print-overlay">
+          <div class="print-toolbar no-print">
+            <strong style="color:var(--gold-bright)">Pratinjau Cetak / PDF</strong>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              ${d.kind==="receipt" ? `<button class="btn btn-outline" data-rcp-mode="58mm">58mm</button><button class="btn btn-outline" data-rcp-mode="80mm">80mm</button>` : ""}
+              <button class="btn btn-gold" data-act="do-print">Cetak / Simpan PDF</button>
+              <button class="btn btn-outline" data-act="close-print">Tutup</button>
+            </div>
+          </div>
+          <div class="print-stage">${body}</div>
+        </div>
+      `;
+    }
+
+    function bindEvents() {
+      document.querySelectorAll("[data-nav]").forEach(el => el.onclick = () => { state.modal = null; state.tab = el.getAttribute("data-nav"); beep("click"); render(); });
+      document.querySelectorAll("[data-cat]").forEach(el => el.onclick = () => { state.catFilter = el.getAttribute("data-cat"); render(); });
+      document.querySelectorAll("[data-select-sku]").forEach(el => el.onclick = () => { state.selectedSku = el.getAttribute("data-select-sku"); render(); });
+
+      const gSearch = document.getElementById("globalSearchInp");
+      if (gSearch) gSearch.oninput = (e) => { state.search = e.target.value; render(); const el = document.getElementById("globalSearchInp"); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } };
+
+      document.querySelectorAll("[data-photo-sku]").forEach(inp => inp.onchange = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const b64 = await compressImage(file);
+        const p = db.PRODUK_PUSAT.find(x => x.Kode_SKU === inp.getAttribute("data-photo-sku"));
+        if (p) { p.Foto_Base64 = b64; saveDb(); notify("Foto produk diperbarui."); }
+      });
+
+      const logoInp = document.getElementById("logoFileInp");
+      if (logoInp) logoInp.onchange = async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const b64 = await compressImage(f, 420, 0.85);
+        setSetting("logo_custom_base64", b64);
+        notify("Logo RYaNi diperbarui.");
+      };
+
+      // POS bindings
+      const posK = document.getElementById("posKanalSel");
+      if (posK) posK.onchange = (e) => { state.posKanal = e.target.value; state.posCart = []; render(); };
+      const posD = document.getElementById("posDateInp"); if (posD) posD.onchange = e => state.posDate = e.target.value;
+      const posM = document.getElementById("posMetodeSel"); if (posM) posM.onchange = e => state.posMetode = e.target.value;
+      const posDisc = document.getElementById("posDiskonInp"); if (posDisc) posDisc.oninput = e => { state.posDiskon = e.target.value; render(); };
+      const posN = document.getElementById("posNoteInp"); if (posN) posN.oninput = e => state.posNote = e.target.value;
+
+      document.querySelectorAll("[data-pos-add]").forEach(b => b.onclick = () => {
+        const sku = b.getAttribute("data-pos-add");
+        const p = db.PRODUK_PUSAT.find(x => x.Kode_SKU === sku);
+        const max = channelStock(state.posKanal, sku);
+        if (!p || max <= 0) return;
+        const ex = state.posCart.find(c => c.Kode_SKU === sku);
+        if (ex) {
+          if (ex.Qty + 1 > max) { beep("err"); notify("Stok maksimal: " + max + " pcs"); return; }
+          ex.Qty += 1;
+        } else {
+          state.posCart.push({ Kode_SKU: p.Kode_SKU, Nama_Barang: p.Nama_Barang, Harga_Modal: p.Harga_Modal, Harga_Jual: p.Harga_Jual, Qty: 1, Max_Stok: max });
+        }
+        beep("ok"); render();
+      });
+
+      document.querySelectorAll("[data-cart-inc]").forEach(b => b.onclick = () => {
+        const i = Number(b.getAttribute("data-cart-inc"));
+        const c = state.posCart[i];
+        if (c && c.Qty + 1 <= c.Max_Stok) { c.Qty++; beep("click"); render(); } else { beep("err"); notify("Stok tidak mencukupi."); }
+      });
+      document.querySelectorAll("[data-cart-dec]").forEach(b => b.onclick = () => {
+        const i = Number(b.getAttribute("data-cart-dec"));
+        const c = state.posCart[i];
+        if (c) { c.Qty--; if (c.Qty <= 0) state.posCart.splice(i,1); render(); }
+      });
+
+      // Report filters
+      const rk = document.getElementById("repKanalSel"); if (rk) rk.onchange = e => { state.repKanal = e.target.value; render(); };
+      const rf = document.getElementById("repFromInp"); if (rf) rf.onchange = e => { state.repFrom = e.target.value; render(); };
+      const rt = document.getElementById("repToInp"); if (rt) rt.onchange = e => { state.repTo = e.target.value; render(); };
+      const rh = document.getElementById("repHppChk"); if (rh) rh.onchange = e => { state.repHpp = e.target.checked; render(); };
+
+      // Forms
+      const prodForm = document.getElementById("prodForm");
+      if (prodForm) prodForm.onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(prodForm);
+        const sku = String(fd.get("sku")).trim().toUpperCase();
+        const isEdit = fd.get("isEdit") === "1";
+        const old = db.PRODUK_PUSAT.find(x => x.Kode_SKU === sku);
+        const obj = {
+          Kode_SKU: sku, Nama_Barang: String(fd.get("nama")).trim(), Kategori: String(fd.get("kat")),
+          Warna: String(fd.get("warna")||"-"), Ukuran: String(fd.get("ukuran")||"All Size"),
+          Harga_Modal: Number(fd.get("modal"))||0, Harga_Jual: Number(fd.get("jual"))||0,
+          Stok_Pusat: Math.max(0, Number(fd.get("stok"))||0), Min_Stok: Math.max(0, Number(fd.get("min"))||0),
+          Update_Terakhir: nowStr(), Foto_Base64: old?.Foto_Base64 || ""
+        };
+        if (isEdit && old) Object.assign(old, obj);
+        else db.PRODUK_PUSAT.unshift(obj);
+        state.selectedSku = sku; state.modal = null; saveDb(); notify("Artikel tersimpan.");
+      };
+
+      const mitraForm = document.getElementById("mitraForm");
+      if (mitraForm) mitraForm.onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(mitraForm);
+        db.MITRA_EVENT.push({ ID_Kanal: genId("KNL"), Nama_Kanal: String(fd.get("nama")), Tipe: "MITRA", PIC: String(fd.get("pic")||"-"), Kontak: String(fd.get("kontak")||"-"), Status: "AKTIF", Tanggal_Mulai: todayISO(), Catatan: "" });
+        state.modal = null; saveDb(); notify("Mitra baru ditambahkan.");
+      };
+
+      const eventForm = document.getElementById("eventForm");
+      if (eventForm) eventForm.onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(eventForm);
+        db.LIST_EVENT.unshift({ ID_Event: genId("EVT"), Nama_Event: String(fd.get("nama")), Lokasi: String(fd.get("lokasi")||"-"), Tanggal_Mulai: String(fd.get("mulai")), Tanggal_Selesai: String(fd.get("selesai")), PIC: "Tim Event Ryani", Target_Omzet: 0, Status: "AKTIF", Catatan: "" });
+        state.modal = null; saveDb(); notify("Event baru dibuat.");
+      };
+
+      const mutForm = document.getElementById("mutasiForm");
+      if (mutForm) mutForm.onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(mutForm);
+        const jenis = String(fd.get("jenis")), sku = String(fd.get("sku")), target = String(fd.get("target")||""), qty = Number(fd.get("qty"))||0, ket = String(fd.get("ket")||jenis);
+        const p = db.PRODUK_PUSAT.find(x => x.Kode_SKU === sku);
+        if (!p || qty === 0) return;
+        const exec = () => {
+          if (jenis === "TRANSFER_MITRA") {
+            const q = Math.min(Math.abs(qty), p.Stok_Pusat); if (q <= 0) return;
+            p.Stok_Pusat -= q;
+            const m = db.MITRA_EVENT.find(x => x.ID_Kanal === target);
+            let sk = db.STOK_KANAL.find(x => x.ID_Kanal === target && x.Kode_SKU === sku);
+            if (sk) sk.Stok_Tersedia = Number(sk.Stok_Tersedia) + q;
+            else db.STOK_KANAL.push({ ID_Stok_Kanal: genId("SK"), ID_Kanal: target, Nama_Kanal: m?.Nama_Kanal||target, Kode_SKU: sku, Nama_Barang: p.Nama_Barang, Warna: p.Warna, Ukuran: p.Ukuran, Harga_Jual: p.Harga_Jual, Stok_Tersedia: q, Update_Terakhir: nowStr() });
+            db.LOG_MUTASI.unshift({ ID_Mutasi: genId("MUT"), Tanggal: nowStr(), Jenis_Mutasi: jenis, Sumber: "Gudang Pusat", Tujuan: m?.Nama_Kanal||target, Kode_SKU: sku, Nama_Barang: p.Nama_Barang, Qty: q, Stok_Akhir_Sumber: p.Stok_Pusat, Keterangan: ket });
+          } else if (jenis === "ALOKASI_EVENT") {
+            const q = Math.min(Math.abs(qty), p.Stok_Pusat); if (q <= 0) return;
+            p.Stok_Pusat -= q;
+            const ev = db.LIST_EVENT.find(x => x.ID_Event === target);
+            let se = db.STOK_EVENT.find(x => x.ID_Event === target && x.Kode_SKU === sku);
+            if (se) { se.Stok_Alokasi = Number(se.Stok_Alokasi)+q; se.Stok_Sisa = Number(se.Stok_Sisa)+q; }
+            else db.STOK_EVENT.push({ ID_Stok_Event: genId("SE"), ID_Event: target, Nama_Event: ev?.Nama_Event||target, Kode_SKU: sku, Nama_Barang: p.Nama_Barang, Warna: p.Warna, Ukuran: p.Ukuran, Harga_Jual: p.Harga_Jual, Stok_Alokasi: q, Stok_Terjual: 0, Stok_Sisa: q, Update_Terakhir: nowStr() });
+            db.LOG_MUTASI.unshift({ ID_Mutasi: genId("MUT"), Tanggal: nowStr(), Jenis_Mutasi: jenis, Sumber: "Gudang Pusat", Tujuan: ev?.Nama_Event||target, Kode_SKU: sku, Nama_Barang: p.Nama_Barang, Qty: q, Stok_Akhir_Sumber: p.Stok_Pusat, Keterangan: ket });
+          } else {
+            const delta = jenis === "STOK_MASUK" ? Math.abs(qty) : qty;
+            p.Stok_Pusat = Math.max(0, Number(p.Stok_Pusat) + delta);
+            db.LOG_MUTASI.unshift({ ID_Mutasi: genId("MUT"), Tanggal: nowStr(), Jenis_Mutasi: jenis, Sumber: "Gudang Pusat", Tujuan: "Gudang Pusat", Kode_SKU: sku, Nama_Barang: p.Nama_Barang, Qty: delta, Stok_Akhir_Sumber: p.Stok_Pusat, Keterangan: ket });
+          }
+          saveDb(); notify("Mutasi stok berhasil dicatat.");
+        };
+        if (jenis === "PENYESUAIAN" && qty < 0) withPin("Penyesuaian Stok Manual", exec);
+        else exec();
+      };
+
+      const retForm = document.getElementById("returForm");
+      if (retForm) retForm.onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(retForm);
+        const inv = String(fd.get("inv")), kind = String(fd.get("kind")), retSku = String(fd.get("retSku")), q = Math.max(1, Number(fd.get("qty"))||1), exSku = String(fd.get("exSku")), note = String(fd.get("note")||kind);
+        withPin(`${kind} Barang (${inv})`, () => {
+          const tx = db.TRANSAKSI_POS.find(t => t.No_Invoice === inv);
+          if (!tx) return;
+          let items = JSON.parse(tx.Detail_Items_JSON||"[]");
+          const target = items.find(i => i.Kode_SKU === retSku);
+          if (!target) return;
+          const rQty = Math.min(q, target.Qty);
+          adjustChannelStock(tx.ID_Kanal, retSku, rQty);
+          items = items.map(i => i.Kode_SKU === retSku ? { ...i, Qty: i.Qty - rQty, Subtotal_Item: (i.Qty - rQty)*i.Harga_Jual } : i).filter(i => i.Qty > 0);
+          if (kind === "TUKAR") {
+            const exP = db.PRODUK_PUSAT.find(p => p.Kode_SKU === exSku);
+            if (exP) {
+              adjustChannelStock("KNL-PUSAT", exSku, -rQty);
+              items.push({ Kode_SKU: exP.Kode_SKU, Nama_Barang: exP.Nama_Barang, Qty: rQty, Harga_Modal: exP.Harga_Modal, Harga_Jual: exP.Harga_Jual, Subtotal_Item: exP.Harga_Jual*rQty });
+            }
+          }
+          tx.Subtotal = items.reduce((s,i)=>s+i.Subtotal_Item,0);
+          tx.Total_Bersih = Math.max(0, tx.Subtotal - Number(tx.Diskon_Nominal||0));
+          tx.Status = kind === "TUKAR" ? "DITUKAR" : "RETUR_SEBAGIAN";
+          tx.Detail_Items_JSON = JSON.stringify(items);
+          tx.Catatan = (tx.Catatan ? tx.Catatan + " · " : "") + note;
+          state.modal = null; saveDb(); notify("Proses " + kind + " selesai.");
+        });
+      };
+
+      const pinForm = document.getElementById("pinVerifyForm");
+      if (pinForm) pinForm.onsubmit = (e) => {
+        e.preventDefault();
+        const val = document.getElementById("pinVerifyInp").value.trim();
+        if (val === getSetting("pin_kode","1234")) {
+          const fn = state.pinPrompt.fn;
+          state.pinPrompt = null;
+          fn();
+        } else {
+          beep("err");
+          state.pinPrompt.err = "PIN tidak sesuai.";
+          render();
+        }
+      };
+
+      // Action delegates
+      document.querySelectorAll("[data-act]").forEach(b => b.onclick = () => {
+        const a = b.getAttribute("data-act");
+        if (a === "open-add-prod") { state.modal = { type: "prod", isEdit: false }; render(); }
+        else if (a === "edit-prod") { const p = db.PRODUK_PUSAT.find(x => x.Kode_SKU === b.getAttribute("data-sku")); state.modal = { type: "prod", isEdit: true, prod: p }; render(); }
+        else if (a === "go-mutasi") { state.selectedSku = b.getAttribute("data-sku"); state.tab = "mutasi"; render(); }
+        else if (a === "print-label") { const p = db.PRODUK_PUSAT.find(x => x.Kode_SKU === b.getAttribute("data-sku")); state.printDoc = { kind: "label", p }; render(); }
+        else if (a === "open-add-mitra") { state.modal = { type: "mitra" }; render(); }
+        else if (a === "open-add-event") { state.modal = { type: "event" }; render(); }
+        else if (a === "mobile-more") { state.modal = { type: "mobile-more" }; render(); }
+        else if (a === "close-modal") { state.modal = null; render(); }
+        else if (a === "close-pin") { state.pinPrompt = null; render(); }
+        else if (a === "toggle-sound") { setSetting("sound_enabled", getSetting("sound_enabled","true")==="true"?"false":"true"); render(); }
+        else if (a === "pos-checkout") {
+          if (!state.posCart.length) return;
+          for (const c of state.posCart) {
+            if (c.Qty > channelStock(state.posKanal, c.Kode_SKU)) { beep("err"); notify("Validasi stok gagal untuk " + c.Kode_SKU); return; }
+          }
+          const sub = state.posCart.reduce((s,c)=>s+c.Harga_Jual*c.Qty,0);
+          const disc = Math.min(sub, Math.max(0, Number(state.posDiskon)||0));
+          const chName = state.posKanal==="KNL-PUSAT" ? "Gudang Pusat (Bandung)" : (db.MITRA_EVENT.find(m=>m.ID_Kanal===state.posKanal)?.Nama_Kanal || db.LIST_EVENT.find(e=>e.ID_Event===state.posKanal)?.Nama_Event || state.posKanal);
+          const inv = genId("INV-RY");
+          const tx = {
+            No_Invoice: inv, Tanggal_Transaksi: state.posDate, Waktu_Input: nowStr(), ID_Kanal: state.posKanal, Nama_Kanal: chName,
+            Kasir: getSetting("nama_kasir_default","Admin Ryani"), Metode_Bayar: state.posMetode, Subtotal: sub, Diskon_Nominal: disc, Total_Bersih: Math.max(0, sub-disc),
+            Status: "LUNAS", Detail_Items_JSON: JSON.stringify(state.posCart.map(c=>({ ...c, Subtotal_Item: c.Harga_Jual*c.Qty }))), Catatan: state.posNote
+          };
+          state.posCart.forEach(c => adjustChannelStock(state.posKanal, c.Kode_SKU, -c.Qty));
+          db.TRANSAKSI_POS.unshift(tx);
+          state.posCart = []; state.posDiskon = 0; state.posNote = "";
+          saveDb(); beep("ok");
+          state.printDoc = { kind: "receipt", tx, mode: "58mm" };
+          notify("Transaksi " + inv + " tersimpan!");
+        }
+        else if (a === "print-sales-rep") {
+          const txs = db.TRANSAKSI_POS.filter(t => t.Status!=="DIBATALKAN" && (state.repKanal==="ALL"||t.ID_Kanal===state.repKanal) && (!state.repFrom||t.Tanggal_Transaksi>=state.repFrom) && (!state.repTo||t.Tanggal_Transaksi<=state.repTo));
+          state.printDoc = { kind: "sales", txs, from: state.repFrom, to: state.repTo, kanalLabel: state.repKanal==="ALL"?"Semua Kanal":state.repKanal, includeHpp: state.repHpp };
+          render();
+        }
+        else if (a === "print-stock-rep") { state.printDoc = { kind: "stock" }; render(); }
+        else if (a === "do-print") { window.print(); }
+        else if (a === "close-print") { state.printDoc = null; render(); }
+        else if (a === "save-gas") { withPin("Simpan URL Endpoint", () => { setSetting("gas_url", document.getElementById("gasUrlInp").value.trim()||DEFAULT_GAS_URL); notify("Endpoint tersimpan."); }); }
+        else if (a === "pull-gas") { withPin("Tarik Data Google Sheets", pullSheets); }
+        else if (a === "push-gas") { withPin("Kirim Data ke Google Sheets", pushSheets); }
+        else if (a === "load-demo") { withPin("Muat Mode Demo", () => { db = createDemoDb(); saveDb(); state.syncLabel = "Mode Demo"; notify("Mode Demo dimuat."); }); }
+        else if (a === "reset-logo") { setSetting("logo_custom_base64", ""); notify("Logo dikembalikan ke bawaan RYaNi."); }
+        else if (a === "save-identity") {
+          setSetting("nama_butik", document.getElementById("setNamaInp").value);
+          setSetting("slogan_struk", document.getElementById("setSloganInp").value);
+          setSetting("alamat_butik", document.getElementById("setAlamatInp").value);
+          setSetting("kontak_butik", document.getElementById("setKontakInp").value);
+          setSetting("tampil_watermark", document.getElementById("setWmChk").checked ? "true" : "false");
+          notify("Identitas butik tersimpan.");
+        }
+        else if (a === "enable-pin") {
+          const p = document.getElementById("pinCodeInp").value.trim();
+          if (p.length < 4) { notify("PIN minimal 4 digit."); return; }
+          withPin("Aktifkan / Perbarui PIN", () => { setSetting("pin_kode", p); setSetting("pin_aktif", "true"); notify("PIN diaktifkan."); });
+        }
+        else if (a === "disable-pin") {
+          withPin("Nonaktifkan PIN", () => { setSetting("pin_aktif", "false"); notify("PIN dinonaktifkan."); });
+        }
+        else if (a === "copy-gs") {
+          navigator.clipboard?.writeText(GAS_TEMPLATE); notify("Kode.gs disalin ke clipboard.");
+        }
+      });
+
+      document.querySelectorAll("[data-retur-mitra]").forEach(b => b.onclick = () => {
+        const [kid, sku] = b.getAttribute("data-retur-mitra").split("|");
+        const sk = db.STOK_KANAL.find(x => x.ID_Kanal===kid && x.Kode_SKU===sku);
+        const p = db.PRODUK_PUSAT.find(x => x.Kode_SKU===sku);
+        if (sk && Number(sk.Stok_Tersedia) > 0 && p) { sk.Stok_Tersedia--; p.Stok_Pusat++; saveDb(); notify("Retur 1 pcs ke Pusat."); }
+      });
+
+      document.querySelectorAll("[data-close-event]").forEach(b => b.onclick = () => {
+        const evId = b.getAttribute("data-close-event");
+        withPin("Tutup Event & Auto-Retur Sisa Stok", () => {
+          db.STOK_EVENT.forEach(se => {
+            if (se.ID_Event === evId && Number(se.Stok_Sisa) > 0) {
+              const p = db.PRODUK_PUSAT.find(x => x.Kode_SKU === se.Kode_SKU);
+              if (p) p.Stok_Pusat += Number(se.Stok_Sisa);
+              db.LOG_MUTASI.unshift({ ID_Mutasi: genId("MUT"), Tanggal: nowStr(), Jenis_Mutasi: "TUTUP_EVENT_RETUR", Sumber: se.Nama_Event, Tujuan: "Gudang Pusat", Kode_SKU: se.Kode_SKU, Nama_Barang: se.Nama_Barang, Qty: se.Stok_Sisa, Stok_Akhir_Sumber: 0, Keterangan: "Auto-retur tutup event" });
+              se.Stok_Sisa = 0;
+            }
+          });
+          const ev = db.LIST_EVENT.find(x => x.ID_Event === evId);
+          if (ev) ev.Status = "DITUTUP";
+          saveDb(); notify("Event ditutup & sisa stok diretur ke Pusat.");
+        });
+      });
+
+      document.querySelectorAll("[data-print-tx]").forEach(b => b.onclick = () => {
+        const tx = db.TRANSAKSI_POS.find(t => t.No_Invoice === b.getAttribute("data-print-tx"));
+        if (tx) { state.printDoc = { kind: "receipt", tx, mode: "58mm" }; render(); }
+      });
+      document.querySelectorAll("[data-retur-tx]").forEach(b => b.onclick = () => {
+        const tx = db.TRANSAKSI_POS.find(t => t.No_Invoice === b.getAttribute("data-retur-tx"));
+        if (tx) { state.modal = { type: "retur", tx }; render(); }
+      });
+      document.querySelectorAll("[data-del-tx]").forEach(b => b.onclick = () => {
+        const inv = b.getAttribute("data-del-tx");
+        withPin("Batalkan Transaksi " + inv, () => {
+          const tx = db.TRANSAKSI_POS.find(t => t.No_Invoice === inv);
+          if (tx && tx.Status !== "DIBATALKAN") {
+            JSON.parse(tx.Detail_Items_JSON||"[]").forEach(i => adjustChannelStock(tx.ID_Kanal, i.Kode_SKU, i.Qty));
+            tx.Status = "DIBATALKAN";
+            saveDb(); notify("Transaksi dibatalkan & stok dipulihkan.");
+          }
+        });
+      });
+      document.querySelectorAll("[data-rcp-mode]").forEach(b => b.onclick = () => {
+        if (state.printDoc?.kind === "receipt") { state.printDoc.mode = b.getAttribute("data-rcp-mode"); render(); }
+      });
+    }
+
+    render();
+  })();
+  </script>
+</body>
+</html>
